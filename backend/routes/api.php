@@ -1,22 +1,22 @@
 <?php
 
-require_once __DIR__ . '/../controllers/ScanController.php';
+declare(strict_types=1);
 
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-$path = rtrim($uri, '/');
-if ($path === '') {
-    $path = '/';
-}
+$router = new Router();
 
-if ($method === 'POST' && ($path === '/api/scan' || $path === '/scan')) {
-    (new ScanController())->scan();
-    return;
-}
+$router->add('GET', '/health', static fn (): Response => Response::json(['status' => 'ok']));
 
-if ($method === 'GET' && ($path === '/api/health' || $path === '/health')) {
-    Response::json(['status' => 'ok']);
-    return;
-}
+// Authentification
+$router->add('POST', '/auth/register', static fn (Request $r): Response => (new AuthController())->register($r));
+$router->add('POST', '/auth/login', static fn (Request $r): Response => (new AuthController())->login($r));
+$router->add('GET', '/auth/me', static fn (Request $r): Response => (new AuthController())->me($r));
 
-Response::json(['error' => 'Endpoint introuvable'], 404);
+// Cartes (catalogue public)
+$router->add('GET', '/meta', static fn (): Response => (new CardController())->meta());
+$router->add('GET', '/cards', static fn (Request $r): Response => (new CardController())->index($r));
+$router->add('GET', '/cards/{slug}', static fn (Request $r, array $p): Response => (new CardController())->show($r, $p));
+
+// Scan (code de l'equipe)
+$router->add('POST', '/scan', static fn (Request $r): Response => (new ScanController())->scan($r));
+
+return $router;

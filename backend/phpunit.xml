@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="tests/bootstrap.php" colors="true" cacheDirectory=".phpunit.cache" failOnWarning="true">
+  <testsuites>
+    <testsuite name="backend">
+      <directory>tests</directory>
+    </testsuite>
+  </testsuites>
+  <php>
+    <!-- Valeurs par defaut pour la base de test creee par scripts/local-db.sh ; une variable deja definie l'emporte. -->
+    <env name="POSTGRES_HOST" value="localhost"/>
+    <env name="POSTGRES_PORT" value="5433"/>
+    <env name="POSTGRES_DB" value="dechetsmasters_test"/>
+    <env name="POSTGRES_USER" value="dechets"/>
+    <env name="POSTGRES_PASSWORD" value="dechets_dev"/>
+    <env name="JWT_SECRET" value="test-secret-0123456789-0123456789-abcdef"/>
+  </php>
+</phpunit>

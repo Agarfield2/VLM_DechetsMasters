@@ -1,11 +1,26 @@
 <?php
 
-class Response
+declare(strict_types=1);
+
+final class Response
 {
-    public static function json(array $data, int $status = 200): void
+    /** @param array<string,mixed> $data */
+    public function __construct(
+        public readonly int $status,
+        public readonly array $data,
+    ) {
+    }
+
+    /** @param array<string,mixed> $data */
+    public static function json(array $data, int $status = 200): self
     {
-        http_response_code($status);
+        return new self($status, $data);
+    }
+
+    public function send(): void
+    {
+        http_response_code($this->status);
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        echo json_encode($this->data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
     }
 }
