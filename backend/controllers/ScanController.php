@@ -34,14 +34,19 @@ final class ScanController
         $confident = $prediction['confidence'] >= $threshold;
         $status = $card === null ? 'unknown' : ($confident ? 'identified' : 'uncertain');
 
-        $scan = Scan::create(
-            (int) $user['id'],
-            $prediction['label'],
-            $prediction['confidence'],
-            $status,
-            $card['id'] ?? null,
-            $status === 'identified' ? $card['id'] : null,
-        );
+        // Le scan et l'ajout a la collection sont indissociables : tout ou rien
+        [$scan, $collection] = Database::transaction(static function () use ($user, $prediction, $status, $card): array {
+            $scan = Scan::create(
+                (int) $user['id'],
+                $prediction['label'],
+                $prediction['confidence'],
+                $status,
+                $card['id'] ?? null,
+                $status === 'identified' ? $card['id'] : null,
+            );
+            $collection = $status === 'identified' ? Collection::add((int) $user['id'], (int) $card['id']) : null;
+            return [$scan, $collection];
+        });
 
         $payload = [
             'scan' => [
@@ -53,6 +58,7 @@ final class ScanController
             ],
             'card' => $status === 'identified' ? $card : null,
             'suggestion' => $status === 'uncertain' ? $card : null,
+            'collection' => $collection,
         ];
         if ($warning !== null) {
             $payload['warning'] = $warning;
@@ -81,16 +87,30 @@ final class ScanController
             throw new HttpException(404, 'Carte introuvable');
         }
 
+        $userId = (int) $user['id'];
         $cardId = (int) $card['id'];
         $current = $scan['card_id'] !== null ? (int) $scan['card_id'] : null;
         if ($current === $cardId) { // deja la bonne carte : rien a changer
-            return Response::json(['scan' => $this->view($scan), 'card' => $card]);
+            return Response::json([
+                'scan' => $this->view($scan),
+                'card' => $card,
+                'collection' => ['isNew' => false, 'quantity' => Collection::quantity($userId, $cardId)],
+            ]);
         }
+
         $status = (int) ($scan['suggested_card_id'] ?? 0) === $cardId ? 'confirmed' : 'corrected';
-        Scan::resolve((int) $scan['id'], $cardId, $status);
+        // La carte precedente (si le scan en avait une) quitte la collection, la nouvelle y entre
+        $collection = Database::transaction(static function () use ($scan, $userId, $cardId, $current, $status): array {
+            if ($current !== null) {
+                Collection::remove($userId, $current);
+            }
+            $added = Collection::add($userId, $cardId);
+            Scan::resolve((int) $scan['id'], $cardId, $status);
+            return $added;
+        });
 
         $scan['status'] = $status;
-        return Response::json(['scan' => $this->view($scan), 'card' => $card]);
+        return Response::json(['scan' => $this->view($scan), 'card' => $card, 'collection' => $collection]);
     }
 
     /** Detection brute avec boites (contrat d'origine de l'equipe), reservee aux joueurs connectes. */

@@ -66,6 +66,21 @@ final class AuthController
         return Response::json(['user' => User::publicView(AuthMiddleware::user($request))]);
     }
 
+    /** Droit a l'effacement (RGPD) : supprime le compte, les scans et la collection apres confirmation du mot de passe. */
+    public function deleteAccount(Request $request): Response
+    {
+        $user = AuthMiddleware::user($request);
+        $password = $request->body['password'] ?? null;
+        if (!is_string($password) || $password === '') {
+            throw new HttpException(422, 'Confirme ton mot de passe pour supprimer ton compte', ['password' => 'Le mot de passe est obligatoire']);
+        }
+        if (!password_verify($password, $user['password_hash'])) {
+            throw new HttpException(403, 'Mot de passe incorrect');
+        }
+        User::delete((int) $user['id']);
+        return Response::json(['deleted' => true]);
+    }
+
     /** @param array<string,mixed> $user */
     private function token(array $user): string
     {

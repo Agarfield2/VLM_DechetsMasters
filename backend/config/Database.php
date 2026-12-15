@@ -28,4 +28,26 @@ final class Database
         }
         return self::$pdo;
     }
+
+    /**
+     * Execute $work dans une transaction : tout est valide ou tout est annule.
+     * @template T
+     * @param callable():T $work
+     * @return T
+     */
+    public static function transaction(callable $work): mixed
+    {
+        $pdo = self::connection();
+        $pdo->beginTransaction();
+        try {
+            $result = $work();
+            $pdo->commit();
+            return $result;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
 }
