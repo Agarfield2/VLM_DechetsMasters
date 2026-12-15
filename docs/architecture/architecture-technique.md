@@ -206,7 +206,7 @@ Les variables lues par le service Python sont définies dans
 | `GROUNDING_DINO_NMS_IOU_THRESHOLD` | `0.5` | Seuil de recouvrement pour supprimer les boîtes redondantes |
 | `WASTE_CATEGORIES` | Liste de 8 catégories | Catégories par défaut, séparées par des virgules |
 | `AI_MAX_UPLOAD_SIZE` | `10485760` | Taille maximale d'image en octets |
-| `AI_MAX_IMAGE_PIXELS` | `12000000` | Nombre maximal de pixels après décodage |
+| `AI_MAX_IMAGE_PIXELS` | `24000000` | Nombre maximal de pixels après décodage |
 
 Le backend PHP lit également les variables suivantes :
 

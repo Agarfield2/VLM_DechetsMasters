@@ -17,7 +17,7 @@ from services.image_recognition import InvalidImageError, recognize_waste, valid
 
 app = FastAPI(
     title="DechetsMasters AI",
-    description="GroundingDINO open-set waste detection service",
+    description="Waste classification and open-set detection service",
     version="1.0.0",
 )
 

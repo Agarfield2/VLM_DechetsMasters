@@ -7,6 +7,7 @@ Le service IA (`ai-service/`, FastAPI) expose `POST /predict` et `GET /health`. 
 | (absent) | `model` si un fichier de modèle est dans `ai-service/model/`, sinon `mock`. La démo fonctionne donc toujours. |
 | `mock` | `MockClassifier` : résultat déterministe, piloté par le nom du fichier (voir plus bas). Pour les tests et la démo. |
 | `model` | `ModelClassifier` si un fichier de modèle est dans `ai-service/model/` ; **sinon le détecteur GroundingDINO de l'équipe** (`models/waste_model.py`, aucun fichier local nécessaire, poids téléchargés depuis Hugging Face au premier appel). |
+| `qwen` | `QwenVisionClassifier` : envoie l'image à un serveur Qwen2.5-VL local compatible OpenAI. |
 
 ## 1. Contrat de l'API
 
@@ -23,9 +24,9 @@ curl -s -X POST http://127.0.0.1:8000/predict -F "file=@photo.jpg;type=image/jpe
 | `label` | classe du modèle |
 | `confidence` | score entre 0 et 1 |
 | `slug` | carte correspondante d'après `labels_mapping.json`, ou `null` si la classe est inconnue |
-| `backend` | `mock`, `model` ou `grounding-dino` |
+| `backend` | `mock`, `model`, `grounding-dino` ou `qwen2.5-vl` |
 
-Erreurs : `400` image invalide ou format non pris en charge (JPEG, PNG, WebP), `413` image trop lourde (10 Mo), `422` champ `file` absent, `503` modèle indisponible (message lisible), `500` échec d'inférence (sans détail interne). L'ancien point d'entrée `POST /detect` (détection avec boîtes, GroundingDINO) est conservé tel quel.
+Erreurs : `400` image invalide, format non pris en charge (JPEG, PNG, WebP) ou résolution supérieure à 24 mégapixels, `413` image trop lourde (10 Mo), `422` champ `file` absent, `503` modèle indisponible (message lisible), `500` échec d'inférence (sans détail interne). L'ancien point d'entrée `POST /detect` (détection avec boîtes, GroundingDINO) est conservé tel quel.
 
 Vérifier l'état : `curl -s http://127.0.0.1:8000/health`, la section `classifier` indique le backend et s'il est prêt.
 
@@ -177,6 +178,55 @@ GroundingDINO tiny (`IDEA-Research/grounding-dino-tiny`) sur RTX 3060 Laptop 6 G
 
 Ce résultat est une mesure **préliminaire**, pas un mAP : l'appariement est class-agnostic et l'échantillon ne couvre qu'une partie du jeu. Le rappel faible indique que le prompt générique manque beaucoup d'objets annotés; le seuil, les catégories et les filtres de petites boîtes influencent aussi le résultat. `/detect` utilise le détecteur GroundingDINO même si `AI_BACKEND=mock` sélectionne le classifieur mock pour `/predict`.
 
+### Comparer la détection de mégots avec Qwen2.5-VL-7B
+
+Le script `scripts/benchmark_qwen_taco.py` compare les boîtes de GroundingDINO et de Qwen sur les mêmes images TACO contenant ou non la classe `Cigarette`. Il échantillonne jusqu'à 20 images positives et 20 négatives (seed 42) et mesure précision, rappel et F1 à IoU 0,5. Les images doivent déjà être présentes dans `.local/taco`.
+
+Le checkpoint original Qwen pèse environ 16,6 Go. Pour une RTX 3060 Laptop avec 6 Go de VRAM, la version GGUF Q4_K_M (environ 4,68 Go) avec le projecteur visuel Q8 (environ 0,85 Go) est plus adaptée à une comparaison locale. Elle reste une version quantifiée : ses résultats ne sont pas strictement ceux du checkpoint original. Le serveur CUDA utilise 16 couches et le projecteur visuel sur le GPU. Pour l'essayer sur le site, lance d'abord le serveur Qwen :
+
+```powershell
+$root = ".local\qwen"
+& "$root\runtime-cuda\llama-server.exe" `
+  -m "$root\Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf" `
+  --mmproj "$root\mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf" `
+  --mmproj-offload --image-min-tokens 1024 -ngl 16 -np 1 -c 2048 -a qwen2.5-vl-7b `
+  --host 127.0.0.1 --port 11434
+```
+
+Dans un second terminal, relance le service IA avec le classifieur Qwen à la place du classifieur actuel. Le site continue d'utiliser la même page et le même endpoint `/predict` :
+
+```powershell
+Set-Location ai-service
+$env:AI_BACKEND = "qwen"
+$env:QWEN_API_URL = "http://127.0.0.1:11434/v1"
+$env:QWEN_MODEL = "qwen2.5-vl-7b"
+$env:QWEN_TIMEOUT = "180"
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Le service IA doit être redémarré après le changement de `AI_BACKEND`; avec Docker, définir `AI_BACKEND=qwen` dans `.env` et redémarrer `docker compose`. `QWEN_API_URL` vaut `http://host.docker.internal:11434/v1` par défaut dans Compose. Vérifie `GET http://127.0.0.1:8000/health` : `classifier.backend` doit indiquer `qwen2.5-vl` et `ready: true`. Les images envoyées au modèle sont réduites à 1024 px. Le score de confiance fourni par Qwen n'est pas calibré et peut être trop élevé; garde la confirmation manuelle.
+
+Pour revenir à GroundingDINO, arrête puis relance le service IA avec `AI_BACKEND=model` (et le seuil de confiance usuel). Le runtime CPU se trouve dans `.local/qwen/runtime/`; pour un test CPU uniquement, utiliser ce binaire avec `--no-mmproj-offload -ngl 0`.
+
+Pour comparer les boîtes de GroundingDINO (`/detect`) et de Qwen avec les annotations TACO accessibles :
+
+```powershell
+python scripts\benchmark_qwen_taco.py .local\taco `
+  --url http://127.0.0.1:8000 --qwen-url http://127.0.0.1:11434/v1 `
+  --qwen-model qwen2.5-vl-7b --limit-per-class 20 --seed 42 --iou 0.5
+```
+
+La requête de préchauffage de Qwen est rapportée séparément; le chargement des poids a lieu au démarrage de `llama-server` et n'est pas inclus dans les latences par image. Les détections Qwen sont évaluées à un seul seuil, sans score de confiance calibré.
+
+Résultat mesuré sur 40 images TACO locales (20 positives, 20 négatives, seed 42, IoU 0,5; 84 boîtes annotées; 1 164 images du jeu n'étaient pas présentes localement) :
+
+| Modèle | TP / FP / FN | Précision / rappel / F1 | Latence moyenne | Erreurs |
+|---|---:|---:|---:|---:|
+| GroundingDINO tiny | 0 / 19 / 84 | 0 / 0 / 0 | 2,02 s/image | 2 images refusées pour leur résolution |
+| Qwen2.5-VL-7B-Instruct Q4_K_M | 0 / 20 / 84 | 0 / 0 / 0 | 25,70 s/image | 7 réponses invalides ou requêtes refusées |
+
+Les boîtes sont appariées sans distinction de classe, mais le jeu de vérité terrain et le prompt ne contiennent que la catégorie `Cigarette`. Ces résultats évaluent la **localisation des boîtes** et ne mesurent pas la classification d'image utilisée par `/predict`. Ils ne montrent pas d'amélioration de Qwen dans cette expérience; ses réponses ont aussi dépassé le contexte de 2 048 tokens sur trois images. Il faut donc corriger ces limites et réaliser une évaluation de classification dédiée avant de choisir un modèle pour le parcours du site.
+
 ## 6. Le classifieur de démonstration (`mock`)
 
 Résultat déterministe (même image, même réponse). Le **nom du fichier** permet de démontrer chaque parcours sans vraie photo :
@@ -197,7 +247,9 @@ Des images d'exemple sont dans `docs/demo/`.
 | `MockClassifier`, `labels_mapping.json`, fabrique, `/predict`, `/health`, erreurs | Testés (`python -m unittest discover -s tests`) |
 | Chargeur **ONNX** | Testé avec un vrai petit modèle ONNX généré dans le test |
 | Adaptateur **GroundingDINO** | Exécuté avec les vrais poids sur GPU NVIDIA (`/detect`) et testé sur 100 images TACO |
+| `QwenVisionClassifier` | API et tests unitaires vérifiés; essai réel du site effectué, mais un mégot TACO a été classé comme une paille |
 | Chargeurs **Keras** et **PyTorch** | Code écrit, cas d'erreur testés ; **non testés avec de vrais fichiers de modèle** |
 | Outils `scripts/download_taco.py` et `scripts/evaluate_taco.py` | Testés; échantillon TACO évalué avec IoU 0,5, rapport ci-dessus |
+| `scripts/benchmark_qwen_taco.py` | Tests unitaires passés; comparaison locale Qwen quantifié et GroundingDINO effectuée sur 40 images TACO (voir résultats ci-dessus) |
 | Image Docker avec modèle (`WITH_MODEL=1`) | Écrite, **jamais construite** (Docker absent de la machine de développement) |
 | Qualité de classification par catégorie sur de vraies photos | **Non mesurée**; le benchmark TACO ci-dessus évalue uniquement le recouvrement des boîtes, sans comparer les classes |
