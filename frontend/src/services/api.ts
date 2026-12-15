@@ -22,7 +22,9 @@ interface Options {
 /** Appel JSON vers l'API PHP. Leve ApiError (message lisible + erreurs par champ) si le statut n'est pas 2xx. */
 export async function api<T>(path: string, { method = 'GET', body, token, signal }: Options = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const isForm = body instanceof FormData
+  // Pour un FormData, le navigateur fixe lui-meme le Content-Type (avec la frontiere multipart)
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
 
   let response: Response
@@ -30,7 +32,7 @@ export async function api<T>(path: string, { method = 'GET', body, token, signal
     response = await fetch(`${BASE_URL}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       signal,
     })
   } catch (error) {

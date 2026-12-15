@@ -129,3 +129,16 @@ img { max-width: 100%; }
 .bin--ordures { background: #495057; }
 .bin--decheterie { background: #7048e8; }
 .bin--collecte { background: #c92a2a; }
+
+/* ---- Scan (Sprint 3) ---- */
+.panel--wide { max-width: 40rem; }
+.scan-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin: var(--s-4) 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+.preview { margin: var(--s-4) 0; }
+.preview img { display: block; max-height: 320px; margin: 0 auto; border-radius: var(--radius); border: 2px solid var(--c-line); }
+.picker__list { list-style: none; margin: 0 0 var(--s-4); padding: 0; display: grid; gap: var(--s-2); max-height: 22rem; overflow-y: auto; }
+.picker__item { width: 100%; min-height: 52px; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); border: 2px solid var(--rarity, var(--c-line)); border-radius: var(--radius); background: #fff; font: inherit; text-align: left; cursor: pointer; }
+.picker__item > span:first-child { font-size: 1.6rem; }
+.picker__item > span:nth-child(2) { flex: 1; font-weight: 600; }
+.picker__item:hover:not(:disabled) { background: var(--c-bg); }
+.picker__item:disabled { opacity: 0.6; cursor: wait; }
