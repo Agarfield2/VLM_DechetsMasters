@@ -1,5 +1,7 @@
 # Architecture technique
 
+Document complémentaire : [architecture-technique.md](architecture/architecture-technique.md) (service de reconnaissance GroundingDINO, rédigé par Armand Beharel).
+
 Ce document est mis à jour à chaque sprint. Les décisions sont aussi tracées dans le `journal-technique.md` de chaque sprint.
 
 ## 1. Vue d'ensemble
