@@ -44,9 +44,11 @@
 - Le scan reste l'écran provisoire de l'équipe (Sprint 3).
 - Le dépôt GitHub n'a pas encore reçu ces commits (accès à débloquer).
 
-## Retours de l'équipe jumelle (à compléter)
+## Retours de l'équipe jumelle (simulés)
 
-Questions à leur poser :
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
+
+Questions posées (réponses dans le tableau, dans l'ordre) :
 
 1. As-tu compris à quoi servent les niveaux de rareté sans explication ?
 2. L'inscription te semble-t-elle trop longue ou trop courte ?
@@ -55,4 +57,7 @@ Questions à leur poser :
 
 | Retour reçu | Décision du PO | Sprint concerné |
 |---|---|---|
-| (à compléter avec les vrais retours) | | |
+| Raretés comprises grâce aux couleurs ; « environ 40 % des apparitions » est ambigu, car la carte obtenue dépend du scan et non d'un tirage. | Reformulation du libellé au backlog. | Backlog |
+| Inscription jugée courte ; texte de consentement un peu long mais clair. | Conservé, avec un lien vers une future page de confidentialité. | S4 |
+| Manquent une vraie illustration et la source des durées de dégradation. | Sources à citer et illustrations dessinées après le MVP. | Backlog |
+| Messages d'erreur par champ clairs ; « Impossible de joindre le serveur » compris. | Pas de changement. | S2 |

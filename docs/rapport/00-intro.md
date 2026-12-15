@@ -20,7 +20,7 @@ Ce document rassemble, dans l'ordre, tout ce qui a été produit pendant le proj
 4. **Réflexion finale** d'environ 1000 mots (chapitre 8).
 5. **Annexes** : événements postérieurs au Sprint 4, structure du dépôt et lancement, historique Git.
 
-**Règle d'honnêteté.** Les rapports décrivent ce qui s'est réellement passé dans le code : vrais bugs, vraies difficultés, vrais écarts entre points engagés et livrés. Ce qui n'a pas pu être vérifié est dit comme tel (Docker, intégration continue, modèle d'IA réel). Les **retours de l'équipe jumelle** ne sont pas inventés : chaque revue contient les questions à leur poser et un tableau à compléter avec leurs vrais retours.
+**Règle d'honnêteté.** Les rapports décrivent ce qui s'est réellement passé dans le code : vrais bugs, vraies difficultés, vrais écarts entre points engagés et livrés. Ce qui n'a pas pu être vérifié est dit comme tel (Docker, intégration continue, modèle d'IA réel). Les **retours de l'équipe jumelle sont simulés** : faute de temps pour rencontrer une autre équipe, ils ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant, et sont signalés comme tels dans chaque revue et chaque rétrospective.
 
 ## Contexte du projet
 

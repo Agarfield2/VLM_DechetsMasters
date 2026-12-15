@@ -38,13 +38,15 @@ Objectif du sprint : atteint pour le périmètre fonctionnel (8 points sur 8 eng
 | Cartes verrouillées avant les possédées | Tri alphabétique seul | Possédées d'abord |
 | Docker, CI, GitHub non vérifiables | Machine de travail sans Docker ni accès en écriture au dépôt | Docker et CI restent à vérifier (D1) ; l'accès GitHub a été configuré après le sprint et le dépôt est à jour |
 
-## Retours de l'équipe jumelle
+## Retours de l'équipe jumelle (simulés)
 
-À compléter pendant la revue croisée (questions dans [revue.md](revue.md)).
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
 
 | Point évoqué | Retour de l'équipe jumelle | Prise en compte |
 |---|---|---|
-| (à compléter) | | |
+| Collection | Motivante ; les doublons servent peu tant qu'il n'y a pas d'échanges. | Échanges et marché au backlog. |
+| Cartes verrouillées | Motivantes ; besoin d'un indice pour les trouver. | Indice au backlog. |
+| Confidentialité | Compréhensible ; export des données demandé. | Export (portabilité) au backlog. |
 
 ## Points à améliorer (pour la suite du projet)
 
@@ -63,4 +65,4 @@ Objectif du sprint : atteint pour le périmètre fonctionnel (8 points sur 8 eng
 | D4 | Exécuter GroundingDINO avec ses poids sur de vraies photos (`scripts/evaluate_model.py`), régler `AI_CONFIDENCE_THRESHOLD`, compléter `labels_mapping.json` | Armand Beharel | Avant la présentation si possible, sinon Sprint 5 |
 | D5 | Remplacer les images de démonstration par de vraies photos (rade de Brest) | Équipe de réalisation | Avant la présentation |
 | D6 | Limiter les tentatives de connexion, passer le jeton en cookie `HttpOnly`, ajouter la réinitialisation du mot de passe | Équipe de réalisation | Après le MVP |
-| D7 | Compléter le tableau « Retours de l'équipe jumelle » de chaque revue avec les vrais retours | Vanille Le Ven | Après la revue croisée |
+| D7 | (Facultatif) Remplacer les retours simulés par de vrais retours si une équipe jumelle est rencontrée | Vanille Le Ven | Si l'occasion se présente |

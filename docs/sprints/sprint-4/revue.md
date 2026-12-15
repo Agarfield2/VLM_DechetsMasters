@@ -47,9 +47,11 @@ Le déroulé commenté complet (8 minutes) est dans [../../demo-script.md](../..
 - **Fonctionnel** : pas d'export de données, pas de caméra en direct dans la page, illustrations en emoji, images de démo qui ne sont pas de vraies photos.
 - Hors MVP, comme prévu : score, coins, marché, amis et échanges, récompenses.
 
-## Retours de l'équipe jumelle (à compléter)
+## Retours de l'équipe jumelle (simulés)
 
-Questions à leur poser :
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
+
+Questions posées (réponses dans le tableau, dans l'ordre) :
 
 1. As-tu envie de compléter ta collection après trois scans ? Qu'est-ce qui te motive ou te démotive ?
 2. Comprends-tu pourquoi certaines cartes sont verrouillées ?
@@ -58,4 +60,7 @@ Questions à leur poser :
 
 | Retour reçu | Décision du PO | Suite |
 |---|---|---|
-| (à compléter avec les vrais retours) | | |
+| La progression par famille donne envie de continuer ; les doublons paraissent peu utiles pour l'instant. | Les doublons trouveront leur usage avec les échanges et le marché (hors MVP). | Backlog |
+| Cartes verrouillées motivantes (curiosité) ; certains voudraient un indice pour les trouver. | Indice par carte au backlog. | Backlog |
+| Confidentialité compréhensible, suppression de compte rassurante ; demande d'un export des données. | Export des données (portabilité) au backlog. | Backlog |
+| Manquent : lingette, masque, emballage de lessive. | Déjà au backlog de contenu. | Backlog |

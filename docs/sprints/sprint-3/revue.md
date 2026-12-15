@@ -46,9 +46,11 @@ Pré-requis : trois terminaux (voir `README.md` quand il sera complété au Spri
 - Pas de limitation du nombre de scans ni de la fréquence.
 - Docker non vérifié ; relecture des cartes par le PO non faite ; GitHub n'a pas reçu les commits.
 
-## Retours de l'équipe jumelle (à compléter)
+## Retours de l'équipe jumelle (simulés)
 
-Questions à leur poser :
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
+
+Questions posées (réponses dans le tableau, dans l'ordre) :
 
 1. As-tu compris pourquoi il faut cocher une case avant de prendre la photo ?
 2. Quand l'application hésite, que ferais-tu ? Les boutons sont-ils clairs ?
@@ -57,4 +59,7 @@ Questions à leur poser :
 
 | Retour reçu | Décision du PO | Sprint concerné |
 |---|---|---|
-| (à compléter avec les vrais retours) | | |
+| Case de consentement claire et rassurante, un peu répétée avec l'inscription. | Conservée : le serveur la contrôle aussi. | S3 |
+| Écran « Je ne suis pas sûr » compris, boutons clairs ; certains ne savent pas lire « 41 % ». | Pourcentage conservé ; texte d'aide au backlog. | Backlog |
+| À tester avec de vraies photos : sac plastique transparent, mégots en tas, filet de pêche abîmé, objets mouillés ou sales. | Ajoutés au jeu de photos de test pour la mesure du modèle. | S4 |
+| Confiance correcte grâce à « photo non conservée » ; demande d'une page de confidentialité. | Page de confidentialité ajoutée. | S4 |

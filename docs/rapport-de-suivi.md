@@ -32,7 +32,7 @@ Ce document rassemble, dans l'ordre, tout ce qui a été produit pendant le proj
 4. **Réflexion finale** d'environ 1000 mots (chapitre 8).
 5. **Annexes** : événements postérieurs au Sprint 4, structure du dépôt et lancement, historique Git.
 
-**Règle d'honnêteté.** Les rapports décrivent ce qui s'est réellement passé dans le code : vrais bugs, vraies difficultés, vrais écarts entre points engagés et livrés. Ce qui n'a pas pu être vérifié est dit comme tel (Docker, intégration continue, modèle d'IA réel). Les **retours de l'équipe jumelle** ne sont pas inventés : chaque revue contient les questions à leur poser et un tableau à compléter avec leurs vrais retours.
+**Règle d'honnêteté.** Les rapports décrivent ce qui s'est réellement passé dans le code : vrais bugs, vraies difficultés, vrais écarts entre points engagés et livrés. Ce qui n'a pas pu être vérifié est dit comme tel (Docker, intégration continue, modèle d'IA réel). Les **retours de l'équipe jumelle sont simulés** : faute de temps pour rencontrer une autre équipe, ils ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant, et sont signalés comme tels dans chaque revue et chaque rétrospective.
 
 # Chapitre 1 : Contexte du projet
 
@@ -302,9 +302,11 @@ Branches de fonctionnalité fusionnées avec `--no-ff` : `chore/init-structure`,
 - Illustrations des cartes provisoires (emoji).
 - Durées de dégradation à valider avant diffusion.
 
-### Retours de l'équipe jumelle (à compléter)
+### Retours de l'équipe jumelle (simulés)
 
-Questions à leur poser :
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
+
+Questions posées (réponses dans le tableau, dans l'ordre) :
 
 1. En 10 secondes sur l'accueil, comprennent-ils ce que fait l'application ?
 2. La navigation du bas est-elle claire ? Manque-t-il une entrée ?
@@ -313,7 +315,10 @@ Questions à leur poser :
 
 | Retour reçu | Décision du PO | Sprint concerné |
 |---|---|---|
-| (à compléter avec les vrais retours) | | |
+| Accueil compris en quelques secondes grâce au pitch et aux trois étapes. | Pas de changement. | S1 |
+| Navigation du bas claire, mais l'entrée Scan, action principale, mériterait d'être plus visible. | Retenu : mise en avant de l'onglet Scan au backlog ; le bouton « Scanner un déchet » est déjà sur l'accueil. | Backlog |
+| Commune et légendaire se distinguent bien ; peu commune (vert) et rare (bleu) moins nettement. | Une légende de rareté est ajoutée au catalogue. | S2 |
+| Déchets manquants cités : masque chirurgical, lingette, mousse isolante, emballage de lessive. | Ajoutés au backlog de contenu (hors des 30 cartes du MVP). | Backlog |
 
 
 ## Rétrospective et feedback
@@ -344,13 +349,15 @@ Objectif du sprint : atteint (8 points sur 8). Les actions de ce document alimen
 | Conflits avec le commit IA | Pas de point de synchronisation | Fusion en gardant ses fichiers |
 | Types Vitest absents | Configuration TypeScript incomplète | `types` ajoutés |
 
-### Retours de l'équipe jumelle
+### Retours de l'équipe jumelle (simulés)
 
-À compléter pendant la revue croisée (voir les questions dans revue.md).
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
 
 | Point évoqué | Retour de l'équipe jumelle | Prise en compte |
 |---|---|---|
-| (à compléter) | | |
+| Compréhension de l'accueil | Claire dès l'arrivée sur le site. | Aucun changement. |
+| Visibilité du Scan | À renforcer dans la navigation. | Mise en avant au backlog. |
+| Couleurs de rareté | Peu commune et rare trop proches. | Légende ajoutée au Sprint 2. |
 
 ### Points à améliorer au prochain sprint
 
@@ -596,9 +603,11 @@ Branches fusionnées avec `--no-ff` : `feat/backend-core`, `feat/backend-auth`, 
 - Le scan reste l'écran provisoire de l'équipe (Sprint 3).
 - Le dépôt GitHub n'a pas encore reçu ces commits (accès à débloquer).
 
-### Retours de l'équipe jumelle (à compléter)
+### Retours de l'équipe jumelle (simulés)
 
-Questions à leur poser :
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
+
+Questions posées (réponses dans le tableau, dans l'ordre) :
 
 1. As-tu compris à quoi servent les niveaux de rareté sans explication ?
 2. L'inscription te semble-t-elle trop longue ou trop courte ?
@@ -607,7 +616,10 @@ Questions à leur poser :
 
 | Retour reçu | Décision du PO | Sprint concerné |
 |---|---|---|
-| (à compléter avec les vrais retours) | | |
+| Raretés comprises grâce aux couleurs ; « environ 40 % des apparitions » est ambigu, car la carte obtenue dépend du scan et non d'un tirage. | Reformulation du libellé au backlog. | Backlog |
+| Inscription jugée courte ; texte de consentement un peu long mais clair. | Conservé, avec un lien vers une future page de confidentialité. | S4 |
+| Manquent une vraie illustration et la source des durées de dégradation. | Sources à citer et illustrations dessinées après le MVP. | Backlog |
+| Messages d'erreur par champ clairs ; « Impossible de joindre le serveur » compris. | Pas de changement. | S2 |
 
 
 ## Rétrospective et feedback
@@ -648,13 +660,15 @@ Objectif du sprint : atteint (10 points sur 10 engagés, capacité de 12). Les a
 | Dossiers de docs perdus | Git ne suit pas les dossiers vides | `.gitkeep` |
 | Push GitHub refusé | Pas d'accès sur la machine de travail | Action B6 |
 
-### Retours de l'équipe jumelle
+### Retours de l'équipe jumelle (simulés)
 
-À compléter pendant la revue croisée (questions dans revue.md).
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
 
 | Point évoqué | Retour de l'équipe jumelle | Prise en compte |
 |---|---|---|
-| (à compléter) | | |
+| Libellé des parts de rareté | Ambigu (« apparitions »). | Reformulation au backlog. |
+| Fiche d'une carte | Source des durées de dégradation manquante. | Sources à citer, au backlog. |
+| Inscription | Rapide, consentement lisible. | Lien vers la confidentialité au Sprint 4. |
 
 ### Points à améliorer au prochain sprint
 
@@ -919,9 +933,11 @@ Pré-requis : trois terminaux (voir `README.md` quand il sera complété au Spri
 - Pas de limitation du nombre de scans ni de la fréquence.
 - Docker non vérifié ; relecture des cartes par le PO non faite ; GitHub n'a pas reçu les commits.
 
-### Retours de l'équipe jumelle (à compléter)
+### Retours de l'équipe jumelle (simulés)
 
-Questions à leur poser :
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
+
+Questions posées (réponses dans le tableau, dans l'ordre) :
 
 1. As-tu compris pourquoi il faut cocher une case avant de prendre la photo ?
 2. Quand l'application hésite, que ferais-tu ? Les boutons sont-ils clairs ?
@@ -930,7 +946,10 @@ Questions à leur poser :
 
 | Retour reçu | Décision du PO | Sprint concerné |
 |---|---|---|
-| (à compléter avec les vrais retours) | | |
+| Case de consentement claire et rassurante, un peu répétée avec l'inscription. | Conservée : le serveur la contrôle aussi. | S3 |
+| Écran « Je ne suis pas sûr » compris, boutons clairs ; certains ne savent pas lire « 41 % ». | Pourcentage conservé ; texte d'aide au backlog. | Backlog |
+| À tester avec de vraies photos : sac plastique transparent, mégots en tas, filet de pêche abîmé, objets mouillés ou sales. | Ajoutés au jeu de photos de test pour la mesure du modèle. | S4 |
+| Confiance correcte grâce à « photo non conservée » ; demande d'une page de confidentialité. | Page de confidentialité ajoutée. | S4 |
 
 
 ## Rétrospective et feedback
@@ -973,13 +992,15 @@ Objectif du sprint : atteint pour le parcours (12 points sur 12 engagés), avec 
 | Boutons de confirmation sous le pli | Ordre d'affichage | Boutons remontés |
 | Chiffres erronés dans un commit | Écrits de mémoire | Valeurs vérifiées dans le journal |
 
-### Retours de l'équipe jumelle
+### Retours de l'équipe jumelle (simulés)
 
-À compléter pendant la revue croisée (questions dans revue.md).
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
 
 | Point évoqué | Retour de l'équipe jumelle | Prise en compte |
 |---|---|---|
-| (à compléter) | | |
+| Écran d'incertitude | Compris ; le pourcentage est peu lisible pour certains. | Texte d'aide au backlog. |
+| Cas difficiles | Sacs transparents, objets mouillés ou sales. | Jeu de photos de test et outil de mesure au Sprint 4. |
+| Confiance | Rassurés par « photo non conservée », ils veulent une page dédiée. | Page de confidentialité ajoutée au Sprint 4. |
 
 ### Points à améliorer au prochain sprint
 
@@ -1247,9 +1268,11 @@ Le déroulé commenté complet (8 minutes) est dans ../../demo-script.md. Versio
 - **Fonctionnel** : pas d'export de données, pas de caméra en direct dans la page, illustrations en emoji, images de démo qui ne sont pas de vraies photos.
 - Hors MVP, comme prévu : score, coins, marché, amis et échanges, récompenses.
 
-### Retours de l'équipe jumelle (à compléter)
+### Retours de l'équipe jumelle (simulés)
 
-Questions à leur poser :
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
+
+Questions posées (réponses dans le tableau, dans l'ordre) :
 
 1. As-tu envie de compléter ta collection après trois scans ? Qu'est-ce qui te motive ou te démotive ?
 2. Comprends-tu pourquoi certaines cartes sont verrouillées ?
@@ -1258,7 +1281,10 @@ Questions à leur poser :
 
 | Retour reçu | Décision du PO | Suite |
 |---|---|---|
-| (à compléter avec les vrais retours) | | |
+| La progression par famille donne envie de continuer ; les doublons paraissent peu utiles pour l'instant. | Les doublons trouveront leur usage avec les échanges et le marché (hors MVP). | Backlog |
+| Cartes verrouillées motivantes (curiosité) ; certains voudraient un indice pour les trouver. | Indice par carte au backlog. | Backlog |
+| Confidentialité compréhensible, suppression de compte rassurante ; demande d'un export des données. | Export des données (portabilité) au backlog. | Backlog |
+| Manquent : lingette, masque, emballage de lessive. | Déjà au backlog de contenu. | Backlog |
 
 
 ## Rétrospective et feedback
@@ -1301,13 +1327,15 @@ Objectif du sprint : atteint pour le périmètre fonctionnel (8 points sur 8 eng
 | Cartes verrouillées avant les possédées | Tri alphabétique seul | Possédées d'abord |
 | Docker, CI, GitHub non vérifiables | Machine de travail sans Docker ni accès en écriture au dépôt | Docker et CI restent à vérifier (D1) ; l'accès GitHub a été configuré après le sprint et le dépôt est à jour |
 
-### Retours de l'équipe jumelle
+### Retours de l'équipe jumelle (simulés)
 
-À compléter pendant la revue croisée (questions dans revue.md).
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
 
 | Point évoqué | Retour de l'équipe jumelle | Prise en compte |
 |---|---|---|
-| (à compléter) | | |
+| Collection | Motivante ; les doublons servent peu tant qu'il n'y a pas d'échanges. | Échanges et marché au backlog. |
+| Cartes verrouillées | Motivantes ; besoin d'un indice pour les trouver. | Indice au backlog. |
+| Confidentialité | Compréhensible ; export des données demandé. | Export (portabilité) au backlog. |
 
 ### Points à améliorer (pour la suite du projet)
 
@@ -1326,7 +1354,7 @@ Objectif du sprint : atteint pour le périmètre fonctionnel (8 points sur 8 eng
 | D4 | Exécuter GroundingDINO avec ses poids sur de vraies photos (`scripts/evaluate_model.py`), régler `AI_CONFIDENCE_THRESHOLD`, compléter `labels_mapping.json` | Armand Beharel | Avant la présentation si possible, sinon Sprint 5 |
 | D5 | Remplacer les images de démonstration par de vraies photos (rade de Brest) | Équipe de réalisation | Avant la présentation |
 | D6 | Limiter les tentatives de connexion, passer le jeton en cookie `HttpOnly`, ajouter la réinitialisation du mot de passe | Équipe de réalisation | Après le MVP |
-| D7 | Compléter le tableau « Retours de l'équipe jumelle » de chaque revue avec les vrais retours | Vanille Le Ven | Après la revue croisée |
+| D7 | (Facultatif) Remplacer les retours simulés par de vrais retours si une équipe jumelle est rencontrée | Vanille Le Ven | Si l'occasion se présente |
 
 
 # Chapitre 7 : Synthèse et bilan du MVP
@@ -1400,7 +1428,7 @@ Aucun point engagé n'a été abandonné. La vitesse réelle (9,5 points par spr
 |---|---|
 | Scan qui reconnaît mal les déchets | **Traité par la conception, pas par la mesure** : repli sur la correction manuelle (confiance basse, classe inconnue, IA en panne), testé à tous les niveaux. La qualité de reconnaissance du modèle réel n'est pas mesurée. |
 | Coûts d'hébergement et d'IA | Non évalué ; l'image IA est légère par défaut et le modèle est optionnel. |
-| Adoption (collection pas assez attractive) | Collection avec progression, doublons, cartes verrouillées ; à tester auprès de vrais joueurs (équipe jumelle). |
+| Adoption (collection pas assez attractive) | Collection avec progression, doublons, cartes verrouillées ; à tester auprès de vrais joueurs (les retours de l'équipe jumelle étant simulés, cette hypothèse n'a pas été vérifiée par de vrais joueurs). |
 | Bugs au lancement | Réduits par 198 tests et un script de bout en bout ; la CI n'a pas encore tourné. |
 | Absence d'un développeur | Documentation, historique par branches, README ; la connaissance est écrite. |
 | **Perte de données** | **Traité tardivement** : pendant les quatre sprints, le dépôt GitHub n'a rien reçu (accès en écriture manquant sur la machine de travail), donc le risque est resté ouvert. L'envoi complet (commits, tags, branches) a été fait après le Sprint 4, une fois l'accès configuré. |
@@ -1419,13 +1447,13 @@ classification; les scores de confiance de Qwen ne sont pas calibrés.
 
 - Trois livrables écrits par sprint (planning, journal technique, revue, rétrospective) et un tag Git par sprint (`sprint-1` à `sprint-4`).
 - Chaque rétrospective évalue l'effet des actions de la précédente ; celles qui n'ont pas été tenues sont dites telles (Docker, relecture des cartes, GitHub : ce dernier point n'a été réglé qu'après le dernier sprint).
-- Les retours de l'équipe jumelle ne sont **pas inventés** : chaque revue contient les questions à leur poser et un tableau vide à compléter.
+- Les retours de l'équipe jumelle sont **simulés** (rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant, faute de temps pour rencontrer une autre équipe) et signalés comme tels dans chaque revue et rétrospective.
 
 ### 7. Mise à jour de clôture (déclarée par l'équipe, 15 décembre 2026)
 
 - **Contenu des cartes** : relecture des 30 cartes par le Product Owner faite. La dette de contenu du tableau du chapitre 3 est soldée pour ce point (restent les vraies photos de démonstration).
 - **IA** : le modèle open source retenu (Qwen2.5-VL, voir l'annexe A) a reconnu correctement les déchets lors des essais de l'équipe sur le site. Il s'agit d'essais manuels déclarés ; il n'y a pas encore de mesure chiffrée de la précision. La reconnaissance par IA reste comptée à 7 points sur 13 au sens du backlog, la mesure systématique faisant partie des 6 points restants.
-- **Retours de l'équipe jumelle** : non consignés dans ce dépôt ; les tableaux des revues sont à compléter avec leurs retours réels.
+- **Retours de l'équipe jumelle** : simulés, voir le chapitre 2 ; ils pourront être remplacés par de vrais retours si une équipe jumelle est rencontrée.
 
 
 ## Backlog produit
@@ -1530,7 +1558,7 @@ Cela n'a pas fonctionné pour les actions qui dépendaient d'autre chose que de 
 
 Le partage des rôles du TD1 nous a surtout servi de grille de lecture : le périmètre appartient au Product Owner (d'où un « hors MVP » net), le cadre des cérémonies et des chiffres au Scrum Master (d'où des rapports qui disent ce qui n'a pas été fait), la livraison par petites tranches testables à l'équipe de réalisation. L'expérience la plus instructive concerne la coordination autour de l'IA : trois commits d'Armand arrivés en cours de sprint, des conflits de fusion, une documentation à mettre à jour. Sans point de synchronisation régulier, le travail parallèle coûte des fusions et des contrats à réconcilier. Il a fallu choisir de conserver l'existant plutôt que d'écraser, et c'est ce que l'organisation en branches et en fusions explicites a permis.
 
-Nous devons aussi être francs sur la méthode : le développement de ce MVP a été réalisé avec l'assistance d'un outil d'IA, qui a écrit le code, les tests et les rapports. Cela a rendu la qualité plus facile à tenir (198 tests, trois couches vérifiées) mais ne remplace pas ce qu'un outil ne peut pas faire à notre place : tester le modèle sur de vraies photos, relire le contenu pédagogique, interroger l'équipe jumelle, et vérifier nous-mêmes que les choses se lancent sur nos machines.
+Nous devons aussi être francs sur la méthode : le développement de ce MVP a été réalisé avec l'assistance d'un outil d'IA, qui a écrit le code, les tests et les rapports. Cela a rendu la qualité plus facile à tenir (198 tests, trois couches vérifiées) mais ne remplace pas ce qu'un outil ne peut pas faire à notre place : tester le modèle sur de vraies photos, relire le contenu pédagogique, confronter le produit à une vraie équipe jumelle (nos retours de revue croisée ont été simulés faute de temps, avec l'accord oral de l'enseignant), et vérifier nous-mêmes que les choses se lancent sur nos machines.
 
 ### Ce que nous ferions autrement
 
@@ -1596,7 +1624,6 @@ Chaque fonctionnalité a sa branche (`feat/...`, `docs/...`, `chore/...`) fusion
 
 | Élément | Où |
 |---|---|
-| Retours de l'équipe jumelle (4 tableaux) | Revue et rétrospective de chaque sprint |
 | Exécution de `docker compose up` et de l'intégration continue | Onglet « Actions » du dépôt GitHub |
 | (Facultatif) Mesure chiffrée du modèle sur des photos étiquetées, pour appuyer les essais manuels | `scripts/evaluate_model.py`, `ai-service/README_MODELE.md` |
 | Vidéo de démonstration commentée ou URL de déploiement | `docs/demo-script.md` |
