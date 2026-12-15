@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom'
 import CardTile from '../components/CardTile'
-import type { CardPreview } from '../types'
+import type { CardTileData } from '../types'
 
 // Apercu statique : le catalogue reel (API) arrive au Sprint 2.
-const SAMPLE_CARDS: CardPreview[] = [
-  { slug: 'bouteille-plastique', name: 'Bouteille en plastique', family: 'Plastiques', rarity: 'commune', icon: '🧴' },
-  { slug: 'canette-aluminium', name: 'Canette en aluminium', family: 'Métaux', rarity: 'commune', icon: '🥫' },
-  { slug: 'pile', name: 'Pile usagée', family: 'Déchets dangereux', rarity: 'rare', icon: '🔋' },
-  { slug: 'filet-peche', name: 'Filet de pêche fantôme', family: 'Plastiques', rarity: 'legendaire', icon: '🕸️' },
+const SAMPLE_CARDS: CardTileData[] = [
+  { slug: 'bouteille-plastique', name: 'Bouteille en plastique', family: { name: 'Plastiques' }, rarity: { code: 'commune', label: 'Commune' }, icon: '🧴' },
+  { slug: 'canette-aluminium', name: 'Canette en aluminium', family: { name: 'Métaux' }, rarity: { code: 'commune', label: 'Commune' }, icon: '🥫' },
+  { slug: 'pile', name: 'Pile usagée', family: { name: 'Déchets dangereux' }, rarity: { code: 'rare', label: 'Rare' }, icon: '🔋' },
+  { slug: 'filet-peche', name: 'Filet de pêche fantôme', family: { name: 'Plastiques' }, rarity: { code: 'legendaire', label: 'Légendaire' }, icon: '🕸️' },
 ]
 
 export default function Home() {

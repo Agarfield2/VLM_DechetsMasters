@@ -1,17 +1,48 @@
-export type Rarity = 'commune' | 'peu_commune' | 'rare' | 'legendaire'
+export type RarityCode = 'commune' | 'peu_commune' | 'rare' | 'legendaire'
 
-export const RARITY_LABELS: Record<Rarity, string> = {
-  commune: 'Commune',
-  peu_commune: 'Peu commune',
-  rare: 'Rare',
-  legendaire: 'Légendaire',
+export interface Rarity {
+  code: RarityCode
+  label: string
+  rank: number
+  color: string
+  sharePct?: number
+  cardCount?: number
 }
 
-/** Version simplifiee d'une carte, suffisante pour l'aperçu (l'API complete arrive au Sprint 2). */
-export interface CardPreview {
+export interface Family {
   slug: string
   name: string
-  family: string
-  rarity: Rarity
+  color: string
   icon: string
+  cardCount?: number
+}
+
+export type BinCode = 'jaune' | 'verre' | 'compost' | 'ordures' | 'decheterie' | 'collecte'
+
+/** Carte telle que renvoyee par l'API (GET /api/cards). */
+export interface Card {
+  id: number
+  slug: string
+  name: string
+  icon: string
+  description: string
+  family: Family
+  rarity: Rarity
+  degradation: { label: string; years: number }
+  pollution: { level: number; text: string }
+  bin: { code: BinCode; label: string }
+  recyclingTip: string
+}
+
+export interface User {
+  id: number
+  email: string
+  username: string
+  createdAt: string
+}
+
+/** Sous-ensemble suffisant pour afficher une vignette de carte. */
+export type CardTileData = Pick<Card, 'slug' | 'name' | 'icon'> & {
+  family: Pick<Family, 'name'>
+  rarity: Pick<Rarity, 'code' | 'label'>
 }
