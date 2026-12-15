@@ -88,3 +88,10 @@ classification; les scores de confiance de Qwen ne sont pas calibrés.
 - Trois livrables écrits par sprint (planning, journal technique, revue, rétrospective) et un tag Git par sprint (`sprint-1` à `sprint-4`).
 - Chaque rétrospective évalue l'effet des actions de la précédente ; celles qui n'ont pas été tenues sont dites telles (Docker, relecture des cartes, GitHub : ce dernier point n'a été réglé qu'après le dernier sprint).
 - Les retours de l'équipe jumelle ne sont **pas inventés** : chaque revue contient les questions à leur poser et un tableau vide à compléter.
+
+## 7. Mise à jour de clôture (déclarée par l'équipe, 15 décembre 2026)
+
+- **Contenu des cartes** : relecture des 30 cartes par le Product Owner faite. La dette de contenu du tableau du chapitre 3 est soldée pour ce point (restent les vraies photos de démonstration).
+- **IA** : le modèle open source retenu (Qwen2.5-VL, voir l'annexe A) a reconnu correctement les déchets lors des essais de l'équipe sur le site. Il s'agit d'essais manuels déclarés ; il n'y a pas encore de mesure chiffrée de la précision. La reconnaissance par IA reste comptée à 7 points sur 13 au sens du backlog, la mesure systématique faisant partie des 6 points restants.
+- **Retours de l'équipe jumelle** : non consignés dans ce dépôt ; les tableaux des revues sont à compléter avec leurs retours réels.
+

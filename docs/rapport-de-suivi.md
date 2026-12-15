@@ -1421,6 +1421,12 @@ classification; les scores de confiance de Qwen ne sont pas calibrés.
 - Chaque rétrospective évalue l'effet des actions de la précédente ; celles qui n'ont pas été tenues sont dites telles (Docker, relecture des cartes, GitHub : ce dernier point n'a été réglé qu'après le dernier sprint).
 - Les retours de l'équipe jumelle ne sont **pas inventés** : chaque revue contient les questions à leur poser et un tableau vide à compléter.
 
+### 7. Mise à jour de clôture (déclarée par l'équipe, 15 décembre 2026)
+
+- **Contenu des cartes** : relecture des 30 cartes par le Product Owner faite. La dette de contenu du tableau du chapitre 3 est soldée pour ce point (restent les vraies photos de démonstration).
+- **IA** : le modèle open source retenu (Qwen2.5-VL, voir l'annexe A) a reconnu correctement les déchets lors des essais de l'équipe sur le site. Il s'agit d'essais manuels déclarés ; il n'y a pas encore de mesure chiffrée de la précision. La reconnaissance par IA reste comptée à 7 points sur 13 au sens du backlog, la mesure systématique faisant partie des 6 points restants.
+- **Retours de l'équipe jumelle** : non consignés dans ce dépôt ; les tableaux des revues sont à compléter avec leurs retours réels.
+
 
 ## Backlog produit
 
@@ -1546,6 +1552,7 @@ Ces éléments ne font pas partie des quatre sprints. Ils sont signalés pour qu
 | Version avec icônes | Les emoji de l'interface ont été remplacés par des icônes (bibliothèque Lucide, une icône par carte dans une pastille aux couleurs de la rareté, favicon de la marque). Aucune donnée ni API modifiée, tests inchangés. Fusionnée dans `main` (branche `feat/ui-icons`). L'ancienne version avec emoji reste disponible via le tag `sprint-4`. Les captures et descriptions des chapitres précédents parlent d'emoji parce qu'elles décrivent l'état de l'époque. |
 | Benchmarks de l'IA par Armand | Premiers commits (« Benchmark modèle IA », « Benchmark test qwen ») : scripts de téléchargement et d'évaluation sur le jeu de données TACO, benchmark avec un modèle Qwen, tests. Ces travaux avancent l'action D4 (mesurer le modèle sur de vraies images). |
 | Qwen2.5-VL devient le classifieur par défaut | Commit d'Armand « passage de DINO à QWEN pour des résultats bien meilleurs » : le service IA utilise par défaut un modèle Qwen2.5-VL-7B quantifié, servi par un `llama-server` local séparé (`AI_BACKEND=qwen`). Le choix est justifié par des **essais manuels sur le site**, pas par une mesure systématique. GroundingDINO reste disponible (`AI_BACKEND=model` pour `/predict`, et `/detect` pour les boîtes) et le mock reste disponible pour les démonstrations déterministes (`AI_BACKEND=mock`, à choisir explicitement). La documentation d'Armand précise que son benchmark TACO mesure la localisation de boîtes et non la qualité de classification, et que les scores de confiance de Qwen ne sont pas calibrés. Le service Python compte désormais 90 tests (1 ignoré). L'intégration continue a été adaptée pour utiliser le mock lors du test de bout en bout. |
+| Clôture déclarée par l'équipe (15 décembre 2026) | **Relecture des 30 cartes par le Product Owner : faite** (l'action C3 / D2 est donc soldée). **IA** : l'équipe indique que le modèle open source retenu (Qwen2.5-VL) a reconnu correctement les déchets lors de ses essais sur le site. Ce sont des constats d'essais manuels déclarés par l'équipe : aucune évaluation chiffrée sur un jeu de photos étiquetées n'est consignée à ce jour, la précision réelle n'est donc pas mesurée. |
 | Conséquence pour ce rapport | Les chapitres 3 à 6 décrivent l'état **à la fin de chaque sprint**, où le mode par défaut était le `mock`, puis le détecteur GroundingDINO quand il était demandé. Ils ne sont pas réécrits : l'évolution est tracée ici. La reconnaissance par IA reste à 7 points sur 13 au sens du backlog ; la qualité de classification de Qwen n'a pas encore d'évaluation systématique. |
 
 ## Annexe B : structure du dépôt et lancement
@@ -1590,7 +1597,6 @@ Chaque fonctionnalité a sa branche (`feat/...`, `docs/...`, `chore/...`) fusion
 | Élément | Où |
 |---|---|
 | Retours de l'équipe jumelle (4 tableaux) | Revue et rétrospective de chaque sprint |
-| Relecture des 30 cartes par le Product Owner | `db/seed.sql` |
 | Exécution de `docker compose up` et de l'intégration continue | Onglet « Actions » du dépôt GitHub |
-| Mesure du modèle sur de vraies photos | `scripts/evaluate_model.py`, `ai-service/README_MODELE.md` |
+| (Facultatif) Mesure chiffrée du modèle sur des photos étiquetées, pour appuyer les essais manuels | `scripts/evaluate_model.py`, `ai-service/README_MODELE.md` |
 | Vidéo de démonstration commentée ou URL de déploiement | `docs/demo-script.md` |
