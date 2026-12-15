@@ -52,7 +52,6 @@ Chaque fonctionnalité a sa branche (`feat/...`, `docs/...`, `chore/...`) fusion
 
 | Élément | Où |
 |---|---|
-| Retours de l'équipe jumelle (4 tableaux) | Revue et rétrospective de chaque sprint |
 | Exécution de `docker compose up` et de l'intégration continue | Onglet « Actions » du dépôt GitHub |
 | (Facultatif) Mesure chiffrée du modèle sur des photos étiquetées, pour appuyer les essais manuels | `scripts/evaluate_model.py`, `ai-service/README_MODELE.md` |
 | Vidéo de démonstration commentée ou URL de déploiement | `docs/demo-script.md` |

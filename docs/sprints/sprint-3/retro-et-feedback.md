@@ -38,13 +38,15 @@ Objectif du sprint : atteint pour le parcours (12 points sur 12 engagés), avec 
 | Boutons de confirmation sous le pli | Ordre d'affichage | Boutons remontés |
 | Chiffres erronés dans un commit | Écrits de mémoire | Valeurs vérifiées dans le journal |
 
-## Retours de l'équipe jumelle
+## Retours de l'équipe jumelle (simulés)
 
-À compléter pendant la revue croisée (questions dans [revue.md](revue.md)).
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
 
 | Point évoqué | Retour de l'équipe jumelle | Prise en compte |
 |---|---|---|
-| (à compléter) | | |
+| Écran d'incertitude | Compris ; le pourcentage est peu lisible pour certains. | Texte d'aide au backlog. |
+| Cas difficiles | Sacs transparents, objets mouillés ou sales. | Jeu de photos de test et outil de mesure au Sprint 4. |
+| Confiance | Rassurés par « photo non conservée », ils veulent une page dédiée. | Page de confidentialité ajoutée au Sprint 4. |
 
 ## Points à améliorer au prochain sprint
 

@@ -39,9 +39,11 @@
 - Illustrations des cartes provisoires (emoji).
 - Durées de dégradation à valider avant diffusion.
 
-## Retours de l'équipe jumelle (à compléter)
+## Retours de l'équipe jumelle (simulés)
 
-Questions à leur poser :
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
+
+Questions posées (réponses dans le tableau, dans l'ordre) :
 
 1. En 10 secondes sur l'accueil, comprennent-ils ce que fait l'application ?
 2. La navigation du bas est-elle claire ? Manque-t-il une entrée ?
@@ -50,4 +52,7 @@ Questions à leur poser :
 
 | Retour reçu | Décision du PO | Sprint concerné |
 |---|---|---|
-| (à compléter avec les vrais retours) | | |
+| Accueil compris en quelques secondes grâce au pitch et aux trois étapes. | Pas de changement. | S1 |
+| Navigation du bas claire, mais l'entrée Scan, action principale, mériterait d'être plus visible. | Retenu : mise en avant de l'onglet Scan au backlog ; le bouton « Scanner un déchet » est déjà sur l'accueil. | Backlog |
+| Commune et légendaire se distinguent bien ; peu commune (vert) et rare (bleu) moins nettement. | Une légende de rareté est ajoutée au catalogue. | S2 |
+| Déchets manquants cités : masque chirurgical, lingette, mousse isolante, emballage de lessive. | Ajoutés au backlog de contenu (hors des 30 cartes du MVP). | Backlog |

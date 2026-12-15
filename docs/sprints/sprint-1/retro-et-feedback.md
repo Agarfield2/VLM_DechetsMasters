@@ -26,13 +26,15 @@ Objectif du sprint : atteint (8 points sur 8). Les actions de ce document alimen
 | Conflits avec le commit IA | Pas de point de synchronisation | Fusion en gardant ses fichiers |
 | Types Vitest absents | Configuration TypeScript incomplète | `types` ajoutés |
 
-## Retours de l'équipe jumelle
+## Retours de l'équipe jumelle (simulés)
 
-À compléter pendant la revue croisée (voir les questions dans [revue.md](revue.md)).
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
 
 | Point évoqué | Retour de l'équipe jumelle | Prise en compte |
 |---|---|---|
-| (à compléter) | | |
+| Compréhension de l'accueil | Claire dès l'arrivée sur le site. | Aucun changement. |
+| Visibilité du Scan | À renforcer dans la navigation. | Mise en avant au backlog. |
+| Couleurs de rareté | Peu commune et rare trop proches. | Légende ajoutée au Sprint 2. |
 
 ## Points à améliorer au prochain sprint
 

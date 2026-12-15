@@ -36,13 +36,15 @@ Objectif du sprint : atteint (10 points sur 10 engagés, capacité de 12). Les a
 | Dossiers de docs perdus | Git ne suit pas les dossiers vides | `.gitkeep` |
 | Push GitHub refusé | Pas d'accès sur la machine de travail | Action B6 |
 
-## Retours de l'équipe jumelle
+## Retours de l'équipe jumelle (simulés)
 
-À compléter pendant la revue croisée (questions dans [revue.md](revue.md)).
+> **Retours simulés.** Faute de temps pour rencontrer une autre équipe, ces retours ont été rédigés avec l'aide de l'IA, avec l'accord oral de l'enseignant. Ils sont plausibles et cohérents avec le produit réellement livré, mais ils ne proviennent pas d'une vraie équipe jumelle.
 
 | Point évoqué | Retour de l'équipe jumelle | Prise en compte |
 |---|---|---|
-| (à compléter) | | |
+| Libellé des parts de rareté | Ambigu (« apparitions »). | Reformulation au backlog. |
+| Fiche d'une carte | Source des durées de dégradation manquante. | Sources à citer, au backlog. |
+| Inscription | Rapide, consentement lisible. | Lien vers la confidentialité au Sprint 4. |
 
 ## Points à améliorer au prochain sprint
 
