@@ -12,6 +12,8 @@ services:
       # Executes une seule fois, a la creation du volume (ordre alphabetique)
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      # Comptes de demonstration (dev et demo uniquement) : retirer cette ligne en production
+      - ./db/demo_users.sql:/docker-entrypoint-initdb.d/03-demo-users.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
