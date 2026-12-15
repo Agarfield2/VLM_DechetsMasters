@@ -2,6 +2,98 @@
 
 > **DechetsMasters** est un projet d'application web ludique et participative qui encourage les citoyens à ramasser, identifier et recycler les déchets grâce à un système de collection de cartes, de récompenses et d'échanges.
 
+## 🚀 Installation et lancement
+
+Le MVP (4 sprints Scrum) est utilisable : **inscription, connexion, catalogue de 30 cartes, scan d'un déchet avec correction manuelle, collection personnelle**. Détail des sprints dans [docs/](docs/), état du backlog dans [docs/backlog.md](docs/backlog.md), bilan dans [docs/bilan-mvp.md](docs/bilan-mvp.md).
+
+### Option A : Docker (tout en une commande)
+
+Prérequis : Docker avec Docker Compose.
+
+```bash
+docker compose up --build
+```
+
+Puis ouvrir **http://localhost:5173**. L'API est sur http://localhost:8080/api, le service IA sur http://localhost:8000.
+
+> ⚠️ Cette option n'a **pas pu être exécutée** sur la machine où le projet a été développé (Docker absent). Elle est validée par sa syntaxe et sera vérifiée par l'intégration continue (`.github/workflows/ci.yml`). Si un problème apparaît, utiliser l'option B et le signaler.
+
+Repartir d'une base propre (le schéma et les données ne sont chargés qu'à la création du volume) :
+
+```bash
+docker compose down -v && docker compose up --build
+```
+
+### Option B : sans Docker (testée)
+
+Prérequis : PHP 8.1+ avec `pdo_pgsql` et `curl`, Composer, PostgreSQL 15+ (binaires `initdb`, `pg_ctl`, `psql`), Node 20+, Python 3.10+. Quatre terminaux :
+
+```bash
+# 1. Base de données (cluster local sur le port 5433, avec schéma, 30 cartes et comptes de démo)
+scripts/local-db.sh start
+
+# 2. Service IA (mode démonstration par défaut)
+cd ai-service && python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --host 127.0.0.1 --port 8000
+
+# 3. API PHP
+scripts/dev-backend.sh          # http://127.0.0.1:8080
+
+# 4. Interface
+cd frontend && npm install && npm run dev      # http://localhost:5173
+```
+
+`scripts/local-db.sh stop` arrête la base ; `scripts/local-db.sh reset` la recrée (nécessaire après un changement de schéma).
+
+### Comptes de test
+
+Créés par `db/demo_users.sql` (**développement et démonstration uniquement**, à ne jamais charger en production). Mot de passe des deux : `demo-motdepasse-1`.
+
+| Compte | Contenu |
+|---|---|
+| `demo@dechetsmasters.test` | Collection déjà remplie : 6 cartes distinctes, 7 exemplaires (un doublon) |
+| `vide@dechetsmasters.test` | Collection vide, pour montrer le premier scan |
+
+On peut aussi créer son propre compte depuis `/inscription`.
+
+### Essayer le scan sans modèle d'IA
+
+Sans modèle, le service IA tourne en mode `mock` : le résultat dépend du **nom du fichier** envoyé. Images fournies dans [docs/demo/](docs/demo/) :
+
+| Fichier | Résultat |
+|---|---|
+| `megot.png`, `canette-aluminium.png`, `bouteille-plastique.png` | Identifié (93 %), carte ajoutée à la collection |
+| `photo-flou.png` | Incertain (41 %) : confirmer ou corriger |
+| `objet-inconnu.png` | Inconnu : choisir la carte dans la liste |
+
+### Brancher le modèle d'IA
+
+Le service IA choisit son classifieur avec `AI_BACKEND` (`mock` ou `model`). Pour le vrai modèle (détecteur **GroundingDINO** de l'équipe, ou un modèle ONNX, Keras ou PyTorch déposé dans `ai-service/model/`) :
+
+```bash
+pip install -r ai-service/requirements-model.txt        # torch, transformers (plusieurs Go)
+AI_BACKEND=model uvicorn main:app --port 8000            # depuis ai-service/
+docker compose -f docker-compose.yml -f docker-compose.model.yml up --build   # variante Docker
+```
+
+Guide complet (formats, prétraitement, `labels_mapping.json`, mesure sur de vraies photos) : [ai-service/README_MODELE.md](ai-service/README_MODELE.md). Le contrat d'origine du détecteur est décrit dans [docs/architecture/architecture-technique.md](docs/architecture/architecture-technique.md). **Le modèle réel n'a pas encore été exécuté avec ses poids ni mesuré sur de vraies photos** (voir le bilan).
+
+### Lancer les tests
+
+| Suite | Commande | Prérequis |
+|---|---|---|
+| PHP (79 tests) | `cd backend && composer install && ./vendor/bin/phpunit` | Base de test créée par `scripts/local-db.sh start` (`dechetsmasters_test`) |
+| Interface (53 tests) | `cd frontend && npm test` (types : `npx tsc -b`, lint : `npm run lint`) | `npm install` |
+| Python (66 tests, 1 ignoré sans PyTorch) | `pip install -r ai-service/requirements-dev.txt && python -m unittest discover -s tests -p "test_*.py"` | |
+| Parcours complet (17 vérifications) | `scripts/smoke-test.sh` | Pile lancée (options A ou B) |
+
+Les tests PHP **refusent** de tourner sur une base dont le nom ne finit pas par `_test` (ils vident la table `users`).
+
+### Variables d'environnement
+
+Copier `.env.example` en `.env` pour les modifier (Docker). Aucun secret n'est versionné ; les valeurs par défaut de développement sont **à changer** en production (`JWT_SECRET`, `POSTGRES_PASSWORD`). Un script de démonstration commenté est dans [docs/demo-script.md](docs/demo-script.md).
+
 ## 📌 Présentation du projet
 
 DechetsMasters est une application inspirée du principe de collection de cartes de jeux comme Wikimasters. Son objectif est de transformer le ramassage des déchets en une expérience ludique, motivante et éducative.
@@ -277,21 +369,21 @@ Le travail sera organisé en plusieurs sprints avec des objectifs et des livrabl
 
 ## 📈 État d'avancement
 
-**État actuel : phase de préparation, avant le début du développement.**
+**État actuel : MVP réalisé en 4 sprints** (voir [docs/bilan-mvp.md](docs/bilan-mvp.md) pour les chiffres et les réserves).
 
 | Étape | État |
 |---|---|
-| Constitution de l'équipe | Préparée |
-| Vision produit | Définie |
-| Histoires utilisateurs | Identifiées |
-| Product Backlog | Initialisé |
-| Estimation des fonctionnalités | Réalisée |
-| Définition du MVP | Préparée |
-| Choix de l'architecture technique | Définis |
-| Maquettes et charte graphique | À réaliser |
-| Initialisation technique | À réaliser |
-| Développement | À réaliser |
-| Tests | À réaliser |
+| Constitution de l'équipe, vision, histoires, backlog, estimation | Faits (TD1 et TD2) |
+| Maquettes et charte graphique | Faites (pages responsives, `frontend/src/styles/variables.css`) |
+| Page d'accueil et navigation | Terminé (Sprint 1) |
+| Base de données des cartes | Terminé (Sprint 1) |
+| Création de compte et connexion | Terminé (Sprint 2) |
+| Affichage des cartes et système de rareté | Terminé (Sprint 2) |
+| Recherche et scan des déchets | Terminé (Sprint 3) |
+| Reconnaissance par IA | Partiel : 7 points sur 13, modèle réel non validé |
+| Collection personnelle | Terminé (Sprint 4) |
+| RGPD minimal | Fait : consentement, mots de passe hachés, photos non conservées, suppression du compte |
+| Score, coins, marché, amis et échanges | Hors MVP (reportés) |
 
 ## 🔮 Perspectives d'évolution
 
@@ -313,33 +405,4 @@ Après la réalisation du MVP, plusieurs améliorations pourront être envisagé
 
 ## Intégration GroundingDINO
 
-Le service IA utilise GroundingDINO pour proposer des détections de déchets à
-partir d'une photographie. Les instructions détaillées d'installation, de
-configuration, les contrats d'API et les limites sont décrits dans la
-[documentation technique](docs/architecture/architecture-technique.md#service-de-reconnaissance-des-déchets).
-
-Installation rapide des dépendances :
-
-```bash
-python -m pip install -r ai-service/requirements.txt
-```
-
-Démarrer le service IA :
-
-```bash
-cd ai-service
-uvicorn main:app --host 127.0.0.1 --port 8000
-```
-
-En développement, démarrer également le backend PHP et le frontend. L'interface
-de scan est accessible sur `/scan`. Le frontend envoie l'image à `/api/scan`,
-PHP la relaie au service IA sur `http://127.0.0.1:8000/detect`.
-
-```bash
-php -S 127.0.0.1:8080 -t backend/public backend/public/index.php
-```
-
-```bash
-cd frontend
-npm run dev
-```
+Le service IA utilise GroundingDINO pour proposer des détections de déchets à partir d'une photographie. Il est maintenant enveloppé dans une interface `Classifier` (voir [ai-service/README_MODELE.md](ai-service/README_MODELE.md)) : le détecteur est utilisé quand `AI_BACKEND=model` et qu'aucun autre modèle n'est déposé dans `ai-service/model/`. Les contrats d'API, les variables de configuration et les limites sont décrits dans la [documentation technique](docs/architecture/architecture-technique.md#service-de-reconnaissance-des-déchets). L'installation et le lancement sont décrits en haut de ce fichier.
