@@ -20,6 +20,13 @@ final class User
         return $st->fetch() ?: null;
     }
 
+    /** Supprime le compte ; les scans et la collection partent en cascade (RGPD : droit a l'effacement). */
+    public static function delete(int $id): void
+    {
+        $st = Database::connection()->prepare('DELETE FROM users WHERE id = :id');
+        $st->execute(['id' => $id]);
+    }
+
     public static function usernameTaken(string $username): bool
     {
         $st = Database::connection()->prepare('SELECT 1 FROM users WHERE lower(username) = lower(:u)');

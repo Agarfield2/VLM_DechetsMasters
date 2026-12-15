@@ -2,7 +2,7 @@
 -- Sprint 1 : familles et cartes.
 -- Sprint 2 : raretes (table dediee) et utilisateurs.
 -- Sprint 3 : scans (la photo n'est jamais stockee, seulement la prediction).
--- La table de collection (Sprint 4) est ajoutee plus tard : voir l'historique Git de ce fichier. Reinitialiser une base existante :
+-- Sprint 4 : collection du joueur (user_cards). Reinitialiser une base existante :
 -- scripts/local-db.sh reset  ou  docker compose down -v
 
 CREATE TABLE IF NOT EXISTS card_families (
@@ -74,3 +74,15 @@ CREATE TABLE IF NOT EXISTS scans (
     resolved_at         TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS idx_scans_user ON scans(user_id, created_at DESC);
+
+-- Collection (Sprint 4) : une ligne par carte possedee. quantity > 1 = doublons.
+-- Invariant maintenu par l'application, dans une transaction : quantity = nombre de scans
+-- du joueur dont la carte retenue (scans.card_id) est cette carte.
+CREATE TABLE IF NOT EXISTS user_cards (
+    user_id             INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    card_id             INTEGER NOT NULL REFERENCES cards(id),
+    quantity            INTEGER NOT NULL CHECK (quantity >= 1),
+    first_obtained_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    last_obtained_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, card_id)
+);
