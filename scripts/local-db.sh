@@ -17,9 +17,15 @@ for d in /opt/homebrew/opt/postgresql@16/bin /opt/homebrew/opt/postgresql@17/bin
   [ -d "$d" ] && PATH="$d:$PATH"
 done
 
+# Charge schema + seed dans la base de dev et dans la base de test (<base>_test)
 load_sql() {
-  PGPASSWORD="$PASS" psql -q -h localhost -p "$PORT" -U "$USER_NAME" -d "$DB" -v ON_ERROR_STOP=1 \
-    -f "$ROOT/db/schema.sql" -f "$ROOT/db/seed.sql" >/dev/null
+  for target in "$DB" "${DB}_test"; do
+    PGPASSWORD="$PASS" psql -h localhost -p "$PORT" -U "$USER_NAME" -d postgres -tc \
+      "SELECT 1 FROM pg_database WHERE datname='$target'" | grep -q 1 \
+      || PGPASSWORD="$PASS" createdb -h localhost -p "$PORT" -U "$USER_NAME" "$target"
+    PGPASSWORD="$PASS" psql -q -h localhost -p "$PORT" -U "$USER_NAME" -d "$target" -v ON_ERROR_STOP=1 \
+      -f "$ROOT/db/schema.sql" -f "$ROOT/db/seed.sql" >/dev/null
+  done
 }
 
 case "${1:-}" in

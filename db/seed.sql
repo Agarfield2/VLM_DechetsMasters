@@ -2,6 +2,13 @@
 -- Durees de degradation et niveaux de pollution : ordres de grandeur indicatifs
 -- issus de sources de vulgarisation, a valider avant toute communication publique.
 
+INSERT INTO rarities (code, label, rank, color, share_pct) VALUES
+ ('commune',     'Commune',      1, '#5f6b68', 40),
+ ('peu_commune', 'Peu commune',  2, '#2f8f46', 35),
+ ('rare',        'Rare',         3, '#1c6fc2', 15),
+ ('legendaire',  'Légendaire',   4, '#c77800', 10)
+ON CONFLICT (code) DO NOTHING;
+
 INSERT INTO card_families (slug, name, color, icon) VALUES
  ('plastique',     'Plastiques',        '#e8590c', '🧴'),
  ('metal',         'Métaux',            '#6c757d', '🥫'),
