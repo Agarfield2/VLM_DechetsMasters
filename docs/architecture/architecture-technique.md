@@ -1,5 +1,8 @@
 # Architecture technique
 
+> **Mise à jour du Sprint 3.** `POST /api/scan` ne relaie plus la détection brute : il exige une connexion et le champ `consent`, appelle le service IA sur `POST /predict` (`label`, `confidence`, `slug`) et renvoie `scan.status` (`identified`, `uncertain`, `unknown`) avec la carte ou une suggestion, puis `POST /api/scans/{id}/resolve` pour la correction manuelle. Le contrat d'origine décrit ci-dessous (détection avec boîtes, `status` : `confirmation_required`, `low_confidence`, `no_detection`) reste disponible, inchangé, sur `POST /api/scan/detect` (connexion requise) côté PHP et `POST /detect` côté Python. Voir [../architecture.md](../architecture.md) et [../../ai-service/README_MODELE.md](../../ai-service/README_MODELE.md).
+
+
 ## Service de reconnaissance des déchets
 
 Le prototype utilise GroundingDINO via l'API Transformers de Hugging Face.

@@ -1,6 +1,6 @@
 # Product Backlog DechetsMasters
 
-Dernière mise à jour : fin du Sprint 2. Ce fichier est mis à jour à la fin de chaque sprint ; l'état final est repris dans [bilan-mvp.md](bilan-mvp.md).
+Dernière mise à jour : fin du Sprint 3. Ce fichier est mis à jour à la fin de chaque sprint ; l'état final est repris dans [bilan-mvp.md](bilan-mvp.md).
 
 Source : TD1 « Backlog Scrum » (10 novembre 2026) et TD2 « Risques et opportunités » (12 novembre 2026).
 
@@ -17,8 +17,8 @@ Source : TD1 « Backlog Scrum » (10 novembre 2026) et TD2 « Risques et opportu
 | 3 | Création de compte et connexion | Must | 5 | Oui | S2 | Terminé (S2) |
 | 4 | Affichage des cartes | Must | 3 | Oui | S2 | Terminé (S2) |
 | 5 | Système de rareté | Should | 2 | Oui | S2 | Terminé (S2) |
-| 6 | Recherche et scan des déchets | Must | 8 | Oui | S3 | À faire |
-| 7 | Reconnaissance des déchets par IA | Could | 13 | Oui, en partie (7 sur 13) | S3 (4) et S4 (3) | À faire |
+| 6 | Recherche et scan des déchets | Must | 8 | Oui | S3 | Terminé (S3) |
+| 7 | Reconnaissance des déchets par IA | Could | 13 | Oui, en partie (7 sur 13) | S3 (4) et S4 (3) | 4 points livrés (S3), modèle réel non validé |
 | 8 | Collection personnelle | Must | 5 | Oui | S4 | À faire |
 | 9 | Score utilisateur | Should | 3 | Non | Hors MVP | Reporté |
 | 10 | Système de coins | Should | 3 | Non | Hors MVP | Reporté |
