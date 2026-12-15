@@ -2,6 +2,8 @@ import { Route, Routes } from 'react-router-dom'
 import ComingSoon from './components/ComingSoon'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
+import CardDetail from './pages/catalogue/CardDetail'
+import Catalogue from './pages/catalogue/Catalogue'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import Home from './pages/Home'
@@ -13,7 +15,8 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
-        <Route path="catalogue" element={<ComingSoon icon="🃏" title="Catalogue">Le catalogue des cartes arrive bientôt.</ComingSoon>} />
+        <Route path="catalogue" element={<Catalogue />} />
+        <Route path="cartes/:slug" element={<CardDetail />} />
         <Route path="scan" element={<Scan />} />
         <Route path="connexion" element={<Login />} />
         <Route path="inscription" element={<Register />} />

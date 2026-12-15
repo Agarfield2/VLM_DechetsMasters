@@ -1,24 +1,11 @@
-import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { authService } from '../services/authService'
-import type { RegisterInput } from '../services/authService'
 import type { User } from '../types'
+import { AuthContext } from './auth-context'
+import type { AuthContextValue } from './auth-context'
 
 const TOKEN_KEY = 'dm_token'
-
-export interface AuthContextValue {
-  user: User | null
-  token: string | null
-  /** true tant qu'on verifie un jeton deja stocke (evite un flash « deconnecte »). */
-  loading: boolean
-  /** true apres une deconnexion volontaire : les routes protegees renvoient alors a l'accueil et non a /connexion. */
-  signedOut: boolean
-  login: (email: string, password: string) => Promise<void>
-  register: (input: RegisterInput) => Promise<void>
-  logout: () => void
-}
-
-export const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY))
