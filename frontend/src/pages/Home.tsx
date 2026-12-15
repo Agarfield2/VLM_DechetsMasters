@@ -1,0 +1,43 @@
+import { Link } from 'react-router-dom'
+import CardTile from '../components/CardTile'
+import type { CardPreview } from '../types'
+
+// Apercu statique : le catalogue reel (API) arrive au Sprint 2.
+const SAMPLE_CARDS: CardPreview[] = [
+  { slug: 'bouteille-plastique', name: 'Bouteille en plastique', family: 'Plastiques', rarity: 'commune', icon: '🧴' },
+  { slug: 'canette-aluminium', name: 'Canette en aluminium', family: 'Métaux', rarity: 'commune', icon: '🥫' },
+  { slug: 'pile', name: 'Pile usagée', family: 'Déchets dangereux', rarity: 'rare', icon: '🔋' },
+  { slug: 'filet-peche', name: 'Filet de pêche fantôme', family: 'Plastiques', rarity: 'legendaire', icon: '🕸️' },
+]
+
+export default function Home() {
+  return (
+    <>
+      <section className="hero">
+        <h1>Et si les déchets devenaient les prochaines cartes à collectionner ?</h1>
+        <p>
+          Pars à la chasse aux déchets, scanne tes trouvailles et débloque des cartes avec leurs propres
+          caractéristiques. Certaines sont communes, d'autres beaucoup plus rares.
+        </p>
+        <div className="hero__actions">
+          <Link to="/scan" className="btn btn--accent">📷 Scanner un déchet</Link>
+          <Link to="/catalogue" className="btn btn--ghost">Voir le catalogue</Link>
+        </div>
+      </section>
+
+      <h2>Comment ça marche</h2>
+      <ol className="steps">
+        <li><span><strong>Photographie</strong> un déchet ramassé.</span></li>
+        <li><span><strong>L'IA l'identifie</strong> et te donne sa carte.</span></li>
+        <li><span><strong>Apprends à le trier</strong> et complète ta collection.</span></li>
+      </ol>
+
+      <h2>Un aperçu des cartes</h2>
+      <div className="card-grid">
+        {SAMPLE_CARDS.map((card) => (
+          <CardTile key={card.slug} card={card} />
+        ))}
+      </div>
+    </>
+  )
+}
