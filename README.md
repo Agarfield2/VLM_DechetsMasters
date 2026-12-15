@@ -6,6 +6,15 @@
 
 Le MVP (4 sprints Scrum) est utilisable : **inscription, connexion, catalogue de 30 cartes, scan d'un déchet avec correction manuelle, collection personnelle**. Détail des sprints dans [docs/](docs/), état du backlog dans [docs/backlog.md](docs/backlog.md), bilan dans [docs/bilan-mvp.md](docs/bilan-mvp.md).
 
+### Versions de l'interface
+
+| Version | Où la trouver | Particularité |
+|---|---|---|
+| Fin du MVP (Sprints 1 à 4) | branche `main`, tag `sprint-4` | Illustrations de cartes et de navigation en emoji |
+| Interface avec icônes | branche `feat/ui-icons`, tag `ui-icons-v1` | Emoji remplacés par des icônes [Lucide](https://lucide.dev) (une icône par carte dans une pastille aux couleurs de la rareté), favicon de la marque. Aucune donnée ni API modifiée ; 53 tests Vitest inchangés |
+
+La version avec icônes est **additionnelle** : `main` n'a pas été modifiée. Pour la fusionner, ouvrir une pull request de `feat/ui-icons` vers `main`. Pour comparer : https://github.com/Agarfield2/VLM_DechetsMasters/compare/main...feat/ui-icons. Pour changer de version en local : `git checkout main` ou `git checkout feat/ui-icons` (l'interface se recharge toute seule).
+
 ### Option A : Docker (tout en une commande)
 
 Prérequis : Docker avec Docker Compose.
