@@ -1,145 +1,202 @@
-import { useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import CardPicker from '../../components/CardPicker'
+import CardSheet from '../../components/CardSheet'
+import { useAuth } from '../../hooks/useAuth'
+import { ApiError } from '../../services/api'
+import { scanService } from '../../services/scanService'
+import type { Card, ScanResult } from '../../types'
 
-type Detection = {
-  label: string
-  confidence: number
-  box: {
-    xmin: number
-    ymin: number
-    xmax: number
-    ymax: number
-  }
-}
+const MAX_BYTES = 10 * 1024 * 1024
+const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp']
 
-type DetectionResult = {
-  detected: boolean
-  status: 'confirmation_required' | 'low_confidence' | 'no_detection'
-  needs_confirmation: boolean
-  confirmation_threshold: number
-  categories: string[]
-  top_detection: Detection | null
-  detections: Detection[]
-}
+/** Etape du parcours : la photo est choisie, analysee, puis la carte est retenue (par l'IA ou par le joueur). */
+type Step =
+  | { name: 'capture' }
+  | { name: 'analysing' }
+  | { name: 'result'; result: ScanResult }
+  | { name: 'picking'; result: ScanResult }
+  | { name: 'done'; card: Card; by: 'ai' | 'player' }
 
 export default function Scan() {
+  const { token } = useAuth()
+  const [consent, setConsent] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [result, setResult] = useState<DetectionResult | null>(null)
+  const [step, setStep] = useState<Step>({ name: 'capture' })
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [confirmedDetection, setConfirmedDetection] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const cameraRef = useRef<HTMLInputElement>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const selected = event.target.files?.[0] ?? null
-    setFile(selected)
-    setResult(null)
-    setError(null)
-    setConfirmedDetection(null)
-
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl)
+  // Libere l'aperçu : la photo ne reste pas en memoire une fois le scan termine
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl)
     }
-    setPreviewUrl(selected ? URL.createObjectURL(selected) : null)
+  }, [previewUrl])
+
+  function discardPhoto() {
+    setFile(null)
+    setPreviewUrl(null)
+    if (cameraRef.current) cameraRef.current.value = ''
+    if (fileRef.current) fileRef.current.value = ''
   }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!file) {
-      setError('Selectionnez une photographie.')
+  function restart() {
+    discardPhoto()
+    setError(null)
+    setStep({ name: 'capture' })
+  }
+
+  function choose(selected: File | undefined) {
+    setError(null)
+    if (!selected) return
+    if (!ACCEPTED.includes(selected.type)) {
+      setError('Format non accepté : choisis une photo JPEG, PNG ou WebP.')
       return
     }
+    if (selected.size > MAX_BYTES) {
+      setError('La photo est trop lourde (10 Mo maximum).')
+      return
+    }
+    setFile(selected)
+    setPreviewUrl(URL.createObjectURL(selected))
+  }
 
-    setLoading(true)
+  async function analyse() {
+    if (!file || !token) return
     setError(null)
-    setResult(null)
-
-    const formData = new FormData()
-    formData.append('image', file)
-
+    setStep({ name: 'analysing' })
     try {
-      const response = await fetch('/api/scan', {
-        method: 'POST',
-        body: formData,
-      })
-      const body = await response.json()
-      if (!response.ok) {
-        throw new Error(body.error ?? 'Analyse impossible.')
-      }
-      setResult(body)
-    } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Analyse impossible.')
-    } finally {
-      setLoading(false)
+      const result = await scanService.scan(file, token)
+      discardPhoto() // l'analyse est faite : on oublie la photo
+      setStep(
+        result.scan.status === 'identified' && result.card
+          ? { name: 'result', result }
+          : result.scan.status === 'uncertain'
+            ? { name: 'result', result }
+            : { name: 'picking', result },
+      )
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "L'analyse a échoué. Réessaie.")
+      setStep({ name: 'capture' })
     }
   }
 
+  async function resolve(result: ScanResult, card: Card) {
+    if (!token) return
+    setBusy(true)
+    setError(null)
+    try {
+      const resolved = await scanService.resolve(result.scan.id, card.slug, token)
+      setStep({ name: 'done', card: resolved.card, by: 'player' })
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : 'Impossible d\'enregistrer ton choix.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const percent = (value: number) => `${Math.round(value * 100)} %`
+
   return (
-    <main>
-      <h1>Scanner un dechet</h1>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={handleFileChange}
-        />
-        {previewUrl && (
-          <img
-            src={previewUrl}
-            alt="Apercu du dechet"
-            style={{ maxWidth: '100%', maxHeight: 320, display: 'block', margin: '1rem 0' }}
-          />
-        )}
-        <button type="submit" disabled={!file || loading}>
-          {loading ? 'Analyse...' : 'Analyser'}
-        </button>
-      </form>
+    <>
+      <h1>Scanner un déchet</h1>
 
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
 
-      {result && (
-        <section aria-live="polite">
-          <h2>Resultat</h2>
-          {result.top_detection ? (
-            <>
-              <p>
-                <strong>{result.top_detection.label}</strong>
-                {' - '}
-                {Math.round(result.top_detection.confidence * 100)} %
-              </p>
-              {result.status === 'confirmation_required' && (
-                <div>
-                  <p>Confirmez-vous cette identification avant toute attribution de récompense ?</p>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmedDetection(result.top_detection?.label ?? null)}
-                  >
-                    Confirmer
-                  </button>
-                  <button type="button" onClick={() => setConfirmedDetection(null)}>
-                    Ce n'est pas ça
-                  </button>
-                </div>
-              )}
-              {result.status === 'low_confidence' && (
-                <p>Confiance insuffisante. Une confirmation humaine est nécessaire.</p>
-              )}
-              {confirmedDetection && (
-                <p role="status">Déchet confirmé : {confirmedDetection}</p>
-              )}
-              <ul>
-                {result.detections.map((detection, index) => (
-                  <li key={`${detection.label}-${index}`}>
-                    {detection.label} : {Math.round(detection.confidence * 100)} %
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p>Aucun dechet identifiable n'a ete detecte. Essayez une photo plus nette.</p>
+      {(step.name === 'capture' || step.name === 'analysing') && (
+        <section className="panel panel--wide" aria-labelledby="capture-title">
+          <h2 id="capture-title">1. Prends ton déchet en photo</h2>
+          <div className="field field--check">
+            <input id="scan-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+            <label htmlFor="scan-consent">
+              J'accepte que ma photo soit envoyée pour être analysée par l'IA. Elle n'est pas conservée : seule la
+              carte trouvée est enregistrée.
+            </label>
+          </div>
+
+          <div className="scan-actions">
+            <button type="button" className="btn" disabled={!consent || step.name === 'analysing'}
+              onClick={() => cameraRef.current?.click()}>
+              📷 Prendre une photo
+            </button>
+            <button type="button" className="btn btn--ghost" disabled={!consent || step.name === 'analysing'}
+              onClick={() => fileRef.current?.click()}>
+              🖼️ Choisir un fichier
+            </button>
+          </div>
+          <input ref={cameraRef} className="visually-hidden" type="file" accept="image/*" capture="environment"
+            aria-label="Prendre une photo" onChange={(e) => choose(e.target.files?.[0])} tabIndex={-1} />
+          <input ref={fileRef} className="visually-hidden" type="file" accept={ACCEPTED.join(',')}
+            aria-label="Choisir un fichier image" onChange={(e) => choose(e.target.files?.[0])} tabIndex={-1} />
+          {!consent && <p className="field__hint">Coche la case pour activer l'appareil photo.</p>}
+
+          {previewUrl && (
+            <figure className="preview">
+              <img src={previewUrl} alt="Aperçu de ta photo" />
+            </figure>
           )}
+
+          <button type="button" className="btn btn--accent" disabled={!file || !consent || step.name === 'analysing'}
+            onClick={analyse}>
+            {step.name === 'analysing' ? 'Analyse en cours…' : 'Analyser'}
+          </button>
+          {step.name === 'analysing' && <p role="status">L'IA regarde ta photo…</p>}
         </section>
       )}
-    </main>
+
+      {step.name === 'result' && step.result.scan.status === 'identified' && step.result.card && (
+        <section aria-labelledby="result-title">
+          <h2 id="result-title">Déchet identifié ({percent(step.result.scan.confidence)})</h2>
+          <CardSheet card={step.result.card} />
+          <div className="scan-actions">
+            <button type="button" className="btn btn--ghost" onClick={() => setStep({ name: 'picking', result: step.result })}>
+              Ce n'est pas la bonne carte
+            </button>
+            <button type="button" className="btn" onClick={restart}>Scanner un autre déchet</button>
+          </div>
+        </section>
+      )}
+
+      {step.name === 'result' && step.result.scan.status === 'uncertain' && step.result.suggestion && (
+        <section aria-labelledby="uncertain-title">
+          <h2 id="uncertain-title">Je ne suis pas sûr ({percent(step.result.scan.confidence)})</h2>
+          <p>Est-ce bien cette carte ?</p>
+          <div className="scan-actions">
+            <button type="button" className="btn" disabled={busy}
+              onClick={() => resolve(step.result, step.result.suggestion as Card)}>
+              Oui, c'est cette carte
+            </button>
+            <button type="button" className="btn btn--ghost" disabled={busy}
+              onClick={() => setStep({ name: 'picking', result: step.result })}>
+              Non, je choisis moi-même
+            </button>
+          </div>
+          <CardSheet card={step.result.suggestion} />
+        </section>
+      )}
+
+      {step.name === 'picking' && (
+        <section aria-labelledby="pick-title">
+          <h2 id="pick-title">
+            {step.result.scan.status === 'unknown' ? "Je n'ai pas reconnu ce déchet" : 'Choisis la bonne carte'}
+          </h2>
+          {step.result.warning && <p className="notice notice--error">{step.result.warning}</p>}
+          <CardPicker disabled={busy} onPick={(card) => resolve(step.result, card)} />
+          <p><button type="button" className="btn btn--ghost" onClick={restart}>Annuler</button></p>
+        </section>
+      )}
+
+      {step.name === 'done' && (
+        <section aria-labelledby="done-title">
+          <h2 id="done-title">Carte retenue</h2>
+          <CardSheet card={step.card} />
+          <div className="scan-actions">
+            <button type="button" className="btn" onClick={restart}>Scanner un autre déchet</button>
+          </div>
+        </section>
+      )}
+    </>
   )
 }

@@ -46,3 +46,21 @@ export type CardTileData = Pick<Card, 'slug' | 'name' | 'icon'> & {
   family: Pick<Family, 'name'>
   rarity: Pick<Rarity, 'code' | 'label'>
 }
+
+export type ScanStatus = 'identified' | 'uncertain' | 'unknown' | 'confirmed' | 'corrected'
+
+export interface ScanInfo {
+  id: number
+  status: ScanStatus
+  label: string
+  confidence: number
+  threshold?: number
+}
+
+/** Reponse de POST /api/scan. */
+export interface ScanResult {
+  scan: ScanInfo
+  card: Card | null
+  suggestion: Card | null
+  warning?: string
+}

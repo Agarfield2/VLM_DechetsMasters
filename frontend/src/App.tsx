@@ -17,11 +17,11 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="catalogue" element={<Catalogue />} />
         <Route path="cartes/:slug" element={<CardDetail />} />
-        <Route path="scan" element={<Scan />} />
         <Route path="connexion" element={<Login />} />
         <Route path="inscription" element={<Register />} />
         <Route element={<ProtectedRoute />}>
           <Route path="collection" element={<ComingSoon icon="📚" title="Ma collection">Ta collection de cartes sera disponible bientôt.</ComingSoon>} />
+          <Route path="scan" element={<Scan />} />
           <Route path="profil" element={<Profile />} />
         </Route>
         <Route path="*" element={<ComingSoon icon="🧭" title="Page introuvable">Cette page n'existe pas. Retourne à l'accueil pour continuer la chasse.</ComingSoon>} />
