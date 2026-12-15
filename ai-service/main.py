@@ -1,8 +1,9 @@
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 
 from config import (
     BOX_THRESHOLD,
+    MAX_UPLOAD_SIZE,
     MODEL_ID,
     TEXT_THRESHOLD,
     get_waste_categories,
@@ -35,16 +36,29 @@ def health() -> dict:
 
 
 @app.post("/detect")
-async def detect(file: UploadFile = File(...), categories: str | None = None) -> JSONResponse:
+async def detect(
+    file: UploadFile = File(...),
+    categories: str | None = Form(default=None),
+) -> JSONResponse:
     if not file.filename:
         raise HTTPException(status_code=400, detail="An image file is required")
 
-    content = await file.read()
+    content = await file.read(MAX_UPLOAD_SIZE + 1)
+    if len(content) > MAX_UPLOAD_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="The image exceeds the configured upload size",
+        )
+
     selected_categories = (
         [category.strip() for category in categories.split(",") if category.strip()]
         if categories
         else get_waste_categories()
     )
+    if not selected_categories:
+        raise HTTPException(status_code=400, detail="At least one waste category is required")
+    if len(selected_categories) > 20 or any(len(category) > 80 for category in selected_categories):
+        raise HTTPException(status_code=400, detail="The category list exceeds the allowed limits")
 
     try:
         result = recognize_waste(

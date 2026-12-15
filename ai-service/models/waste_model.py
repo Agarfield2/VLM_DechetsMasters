@@ -1,5 +1,7 @@
 from typing import Any
 
+from config import canonicalize_label, get_category_prompt
+
 
 class WasteDetector:
     """Lazy loader for Grounding DINO inference."""
@@ -46,7 +48,7 @@ class WasteDetector:
 
         import torch
 
-        text_labels = [categories]
+        text_labels = [get_category_prompt(categories)]
         inputs = self._processor(
             images=image,
             text=text_labels,
@@ -73,7 +75,7 @@ class WasteDetector:
             box_values = [float(value) for value in box.detach().cpu().tolist()]
             detections.append(
                 {
-                    "label": str(label),
+                    "label": canonicalize_label(str(label)),
                     "confidence": round(float(score.detach().cpu().item()), 4),
                     "box": {
                         "xmin": round(box_values[0], 2),
