@@ -42,8 +42,8 @@ export interface User {
 }
 
 /** Sous-ensemble suffisant pour afficher une vignette de carte. */
-export type CardTileData = Pick<Card, 'slug' | 'name' | 'icon'> & {
-  family: Pick<Family, 'name'>
+export type CardTileData = Pick<Card, 'slug' | 'name'> & {
+  family: Pick<Family, 'name'> & { slug?: string }
   rarity: Pick<Rarity, 'code' | 'label'>
 }
 

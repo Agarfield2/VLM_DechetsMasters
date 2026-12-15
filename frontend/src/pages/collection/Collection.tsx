@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Camera, Lock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import CardTile from '../../components/CardTile'
+import { FamilyIcon } from '../../components/icons'
 import { useAuth } from '../../hooks/useAuth'
 import { collectionService } from '../../services/collectionService'
 import type { Collection as CollectionData, OwnedCard } from '../../types'
@@ -73,7 +75,7 @@ export default function Collection() {
       {progress.owned === 0 && (
         <div className="placeholder">
           <p>Ta collection est vide pour l'instant. Scanne ton premier déchet pour débloquer une carte !</p>
-          <Link to="/scan" className="btn">📷 Scanner un déchet</Link>
+          <Link to="/scan" className="btn"><Camera size={20} aria-hidden="true" /> Scanner un déchet</Link>
         </div>
       )}
 
@@ -81,7 +83,7 @@ export default function Collection() {
       <ul className="family-progress">
         {data.families.map((f) => (
           <li key={f.slug}>
-            <span>{f.icon} {f.name}</span>
+            <span><FamilyIcon slug={f.slug} /> {f.name}</span>
             <strong>{f.owned}/{f.total}</strong>
           </li>
         ))}
@@ -111,7 +113,7 @@ export default function Collection() {
           <select id="collection-family" className="select" value={family} onChange={(e) => setFamily(e.target.value)}>
             <option value="">Toutes les familles</option>
             {data.families.map((f) => (
-              <option key={f.slug} value={f.slug}>{f.icon} {f.name}</option>
+              <option key={f.slug} value={f.slug}>{f.name}</option>
             ))}
           </select>
         </div>
@@ -136,7 +138,9 @@ function OwnedTile({ card }: { card: OwnedCard }) {
   if (card.quantity === 0) {
     return (
       <article className={`card-tile card-tile--locked rarity-${card.rarity.code}`} aria-label="Carte à découvrir">
-        <div className="card-tile__icon" aria-hidden="true">❔</div>
+        <div className="card-tile__icon" aria-hidden="true">
+          <span className="card-icon card-icon--locked" style={{ width: 72, height: 72 }}><Lock size={32} strokeWidth={1.75} /></span>
+        </div>
         <h3 className="card-tile__name">Carte à découvrir</h3>
         <span className="card-tile__family">{card.family.name}</span>
         <span className="badge">{card.rarity.label}</span>

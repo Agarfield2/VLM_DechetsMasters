@@ -1,3 +1,4 @@
+import { Camera, ImagePlus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CardPicker from '../../components/CardPicker'
@@ -121,11 +122,11 @@ export default function Scan() {
           <div className="scan-actions">
             <button type="button" className="btn" disabled={!consent || step.name === 'analysing'}
               onClick={() => cameraRef.current?.click()}>
-              📷 Prendre une photo
+              <Camera size={20} aria-hidden="true" /> Prendre une photo
             </button>
             <button type="button" className="btn btn--ghost" disabled={!consent || step.name === 'analysing'}
               onClick={() => fileRef.current?.click()}>
-              🖼️ Choisir un fichier
+              <ImagePlus size={20} aria-hidden="true" /> Choisir un fichier
             </button>
           </div>
           <input ref={cameraRef} className="visually-hidden" type="file" accept="image/*" capture="environment"

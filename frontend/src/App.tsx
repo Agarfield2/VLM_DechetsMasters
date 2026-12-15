@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import { Compass } from 'lucide-react'
 import ComingSoon from './components/ComingSoon'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -27,7 +28,7 @@ export default function App() {
           <Route path="profil" element={<Profile />} />
         </Route>
         <Route path="confidentialite" element={<Privacy />} />
-        <Route path="*" element={<ComingSoon icon="🧭" title="Page introuvable">Cette page n'existe pas. Retourne à l'accueil pour continuer la chasse.</ComingSoon>} />
+        <Route path="*" element={<ComingSoon icon={<Compass size={48} strokeWidth={1.5} />} title="Page introuvable">Cette page n'existe pas. Retourne à l'accueil pour continuer la chasse.</ComingSoon>} />
       </Route>
     </Routes>
   )

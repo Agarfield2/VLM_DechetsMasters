@@ -1,15 +1,19 @@
+import { Hourglass, Recycle, Trash2, TriangleAlert } from 'lucide-react'
 import type { Card } from '../types'
+import { CardIcon, FamilyIcon } from './icons'
 
 export default function CardSheet({ card }: { card: Card }) {
   return (
     <article className={`sheet rarity-${card.rarity.code}`}>
       <header className="sheet__head">
-        <div className="sheet__icon" aria-hidden="true">{card.icon}</div>
+        <div className="sheet__icon">
+          <CardIcon slug={card.slug} familySlug={card.family.slug} size={52} />
+        </div>
         <h1>{card.name}</h1>
         <div className="sheet__meta">
           <span className="badge">{card.rarity.label}</span>
           <span className="family-tag" style={{ borderColor: card.family.color }}>
-            {card.family.icon} {card.family.name}
+            <FamilyIcon slug={card.family.slug} size={15} /> {card.family.name}
           </span>
         </div>
       </header>
@@ -18,11 +22,11 @@ export default function CardSheet({ card }: { card: Card }) {
 
       <dl className="facts">
         <div className="fact">
-          <dt>⏳ Temps de dégradation</dt>
+          <dt><Hourglass className="inline-icon" size={18} aria-hidden="true" /> Temps de dégradation</dt>
           <dd>{card.degradation.label}</dd>
         </div>
         <div className="fact">
-          <dt>☠️ Pollution</dt>
+          <dt><TriangleAlert className="inline-icon" size={18} aria-hidden="true" /> Pollution</dt>
           <dd>
             <span className="meter" role="img" aria-label={`Niveau de pollution ${card.pollution.level} sur 5`}>
               {[1, 2, 3, 4, 5].map((n) => (
@@ -33,11 +37,11 @@ export default function CardSheet({ card }: { card: Card }) {
           </dd>
         </div>
         <div className="fact">
-          <dt>🗑️ Bonne poubelle</dt>
+          <dt><Trash2 className="inline-icon" size={18} aria-hidden="true" /> Bonne poubelle</dt>
           <dd><span className={`bin bin--${card.bin.code}`}>{card.bin.label}</span></dd>
         </div>
         <div className="fact">
-          <dt>♻️ Comment bien le trier</dt>
+          <dt><Recycle className="inline-icon" size={18} aria-hidden="true" /> Comment bien le trier</dt>
           <dd>{card.recyclingTip}</dd>
         </div>
       </dl>
