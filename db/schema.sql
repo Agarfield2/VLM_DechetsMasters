@@ -1,8 +1,8 @@
 -- DechetsMasters : schema PostgreSQL
 -- Sprint 1 : familles et cartes.
 -- Sprint 2 : raretes (table dediee) et utilisateurs.
--- Les tables scans (Sprint 3) et collection (Sprint 4) sont ajoutees plus tard :
--- voir l'historique Git de ce fichier. Reinitialiser une base existante :
+-- Sprint 3 : scans (la photo n'est jamais stockee, seulement la prediction).
+-- La table de collection (Sprint 4) est ajoutee plus tard : voir l'historique Git de ce fichier. Reinitialiser une base existante :
 -- scripts/local-db.sh reset  ou  docker compose down -v
 
 CREATE TABLE IF NOT EXISTS card_families (
@@ -54,3 +54,23 @@ CREATE TABLE IF NOT EXISTS users (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users (lower(email));
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users (lower(username));
+
+-- Scans (Sprint 3). AUCUNE image n'est stockee : seulement ce que l'IA a predit et la carte retenue.
+--   identified : confiance suffisante, carte attribuee
+--   uncertain  : confiance sous le seuil, carte suggeree a confirmer ou corriger
+--   unknown    : classe inconnue ou IA indisponible, le joueur choisit la carte
+--   confirmed  : le joueur a confirme la suggestion
+--   corrected  : le joueur a choisi une autre carte
+CREATE TABLE IF NOT EXISTS scans (
+    id                  SERIAL PRIMARY KEY,
+    user_id             INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    predicted_label     TEXT NOT NULL,
+    confidence          NUMERIC(5,4) NOT NULL CHECK (confidence BETWEEN 0 AND 1),
+    suggested_card_id   INTEGER REFERENCES cards(id),
+    card_id             INTEGER REFERENCES cards(id),
+    status              TEXT NOT NULL
+                        CHECK (status IN ('identified', 'uncertain', 'unknown', 'confirmed', 'corrected')),
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+    resolved_at         TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_scans_user ON scans(user_id, created_at DESC);

@@ -16,7 +16,9 @@ $router->add('GET', '/meta', static fn (): Response => (new CardController())->m
 $router->add('GET', '/cards', static fn (Request $r): Response => (new CardController())->index($r));
 $router->add('GET', '/cards/{slug}', static fn (Request $r, array $p): Response => (new CardController())->show($r, $p));
 
-// Scan (code de l'equipe)
+// Scan : identification, correction manuelle ; detection brute (contrat d'origine de l'equipe)
 $router->add('POST', '/scan', static fn (Request $r): Response => (new ScanController())->scan($r));
+$router->add('POST', '/scan/detect', static fn (Request $r): Response => (new ScanController())->detect($r));
+$router->add('POST', '/scans/{id}/resolve', static fn (Request $r, array $p): Response => (new ScanController())->resolve($r, $p));
 
 return $router;

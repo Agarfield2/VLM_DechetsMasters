@@ -226,8 +226,6 @@ node_modules/
 backend/vendor/
 .phpunit.cache/
 .phpunit.result.cache
-backend/storage/uploads/*
-!backend/storage/uploads/.gitkeep
 ai-service/.venv/
 ai-service/model/*
 !ai-service/model/.gitkeep
