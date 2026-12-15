@@ -1,0 +1,42 @@
+{
+  "_comment": "Classe du modele (cle, en minuscules) vers slug de carte en base (valeur). Une classe absente ou listee dans 'ignore' est traitee comme inconnue : le joueur corrige a la main. Les 8 premieres classes sont celles du detecteur GroundingDINO de l'equipe (ai-service/config.py).",
+  "mapping": {
+    "plastic bottle": "bouteille-plastique",
+    "glass bottle": "bouteille-verre",
+    "aluminum can": "canette-aluminium",
+    "metal": "boite-conserve",
+    "paper": "papier-journal",
+    "cardboard": "carton",
+    "food waste": "epluchure",
+    "battery": "pile",
+
+    "plastic bag": "sac-plastique",
+    "plastic cap": "bouchon-plastique",
+    "plastic cup": "gobelet-plastique",
+    "straw": "paille-plastique",
+    "plastic cutlery": "couvert-plastique",
+    "styrofoam": "polystyrene",
+    "fishing net": "filet-peche",
+    "tin can": "boite-conserve",
+    "aerosol can": "aerosol",
+    "coffee capsule": "capsule-cafe",
+    "glass jar": "bocal-verre",
+    "broken glass": "verre-casse",
+    "newspaper": "papier-journal",
+    "carton": "brique-alimentaire",
+    "receipt": "ticket-caisse",
+    "fruit peel": "epluchure",
+    "banana peel": "peau-banane",
+    "light bulb": "ampoule",
+    "electronic waste": "electronique",
+    "lithium battery": "batterie-lithium",
+    "oil canister": "bidon-hydrocarbures",
+    "cigarette butt": "megot",
+    "chewing gum": "chewing-gum",
+    "clothes": "textile",
+    "tire": "pneu",
+
+    "trash": "sac-plastique"
+  },
+  "ignore": ["background", "person", "unrecognized object"]
+}
