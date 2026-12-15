@@ -232,3 +232,4 @@ ai-service/model/*
 !ai-service/model/README.md
 .DS_Store
 .local/
+~$*

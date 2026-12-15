@@ -4,7 +4,9 @@ titre du sprint, backlog du sprint, revue de sprint (feedbacks), retrospective (
 objectif et captures de l'increment. Les captures sont de vraies captures de chaque version
 (tags Git sprint-1 a sprint-4), dans docs/compte-rendu/captures/.
 
-Usage : python scripts/build_compte_rendu.py   (necessite : pip install python-pptx pillow)
+Usage : python scripts/build_compte_rendu.py        (pptx)
+        python scripts/build_compte_rendu.py png    (PNG des diapositives, macOS)
+(necessite : pip install python-pptx pillow)
 Sortie : docs/compte-rendu/compte-rendu-sprints.pptx
 """
 from __future__ import annotations
@@ -107,7 +109,7 @@ def text(slide, x, y, w, h, paragraphs, size=11, bold=False, color=INK, align=PP
         par.space_after = Pt(1.5)
         r = par.add_run()
         r.text = ("• " + p) if bullet else p
-        r.font.size = Pt(size); r.font.bold = bold; r.font.color.rgb = color; r.font.name = "Calibri"
+        r.font.size = Pt(size); r.font.bold = bold; r.font.color.rgb = color; r.font.name = "Arial"
     return tb
 
 
@@ -182,6 +184,26 @@ def build_slide(prs, d):
     return slide
 
 
+def render_pngs(width: int = 3200) -> list[Path]:
+    """Rend chaque diapositive en PNG (macOS : QuickLook, qlmanage). Sert a inserer les diapositives dans le rapport Word."""
+    import shutil
+    import subprocess
+    import tempfile
+
+    target = ROOT / "docs" / "compte-rendu" / "slides"
+    target.mkdir(parents=True, exist_ok=True)
+    pngs: list[Path] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for d in SPRINTS:
+            single = Path(tmp) / f"sprint-{d['n']}.pptx"
+            main(d["n"], single)
+            subprocess.run(["qlmanage", "-t", "-s", str(width), "-o", tmp, str(single)], check=True, capture_output=True)
+            dest = target / f"sprint-{d['n']}.png"
+            shutil.copy(Path(tmp) / f"sprint-{d['n']}.pptx.png", dest)
+            pngs.append(dest)
+    return pngs
+
+
 def main(only: int | None = None, out: Path = OUT) -> int:
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
@@ -194,4 +216,7 @@ def main(only: int | None = None, out: Path = OUT) -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "png":
+        print("\n".join(str(p) for p in render_pngs()))
+        sys.exit(0)
     sys.exit(main(int(sys.argv[1]) if len(sys.argv) > 1 else None))

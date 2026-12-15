@@ -1627,3 +1627,16 @@ Chaque fonctionnalité a sa branche (`feat/...`, `docs/...`, `chore/...`) fusion
 | Exécution de `docker compose up` et de l'intégration continue | Onglet « Actions » du dépôt GitHub |
 | (Facultatif) Mesure chiffrée du modèle sur des photos étiquetées, pour appuyer les essais manuels | `scripts/evaluate_model.py`, `ai-service/README_MODELE.md` |
 | Vidéo de démonstration commentée ou URL de déploiement | `docs/demo-script.md` |
+
+
+## Annexe F : Comptes rendus de sprint (une page par sprint)
+
+Une diapositive par sprint, au format demandé : titre du sprint, backlog du sprint, revue de sprint (feedbacks), rétrospective, objectif et captures de l'incrément.
+
+![Compte rendu du sprint 1](compte-rendu/slides/sprint-1.png)
+
+![Compte rendu du sprint 2](compte-rendu/slides/sprint-2.png)
+
+![Compte rendu du sprint 3](compte-rendu/slides/sprint-3.png)
+
+![Compte rendu du sprint 4](compte-rendu/slides/sprint-4.png)
