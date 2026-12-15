@@ -41,7 +41,7 @@ Le déroulé commenté complet (8 minutes) est dans [../../demo-script.md](../..
 
 - **Docker** : `docker compose up` jamais exécuté. **CI** : workflow jamais exécuté. À vérifier par l'équipe dès que possible.
 - **Modèle réel** : GroundingDINO jamais exécuté avec ses poids ; Keras et PyTorch jamais exécutés ; précision non mesurée ; 6 points d'IA au backlog.
-- **GitHub** : le dépôt distant n'a pas reçu les commits des Sprints 1 à 4 (accès en écriture manquant sur la machine de travail).
+- **GitHub** : le dépôt distant est resté sans les commits des Sprints 1 à 4 jusqu'à la fin du développement (accès en écriture manquant). Il a été mis à jour ensuite : `main`, les tags `sprint-1` à `sprint-4` et les branches de fonctionnalité y sont.
 - **Contenu** : les 30 cartes n'ont pas été relues par le PO (durées de dégradation, conseils de tri).
 - **Sécurité** : pas de limitation des tentatives de connexion, jeton dans `localStorage`, pas de réinitialisation de mot de passe.
 - **Fonctionnel** : pas d'export de données, pas de caméra en direct dans la page, illustrations en emoji, images de démo qui ne sont pas de vraies photos.
