@@ -62,7 +62,8 @@ SPRINTS = [
         "bien": ["Test sur pile réelle : bug invisible trouvé", "Détecteur d'Armand intégré sans le modifier"],
         "moins": ["Modèle réel non exécuté (disque plein)", "Capacité pleine (12/12), aucune marge"],
         "actions": ["Test de bout en bout dans la définition de terminé", "Mesurer le modèle sur de vraies photos", "Accès GitHub à débloquer"],
-        "captures": [("s3-1-page-scan.jpg", "Page de scan"), ("s3-2-apercu-photo.jpg", "Aperçu de la photo"), ("s3-3-identifie.jpg", "Déchet identifié"), ("s3-4-incertain.jpg", "L'IA hésite (41 %)"), ("s3-5-correction-manuelle.jpg", "Correction manuelle")],
+        "captures": [("s3i-1-page-scan.jpg", "Page de scan"), ("s3i-2-apercu-photo.jpg", "Aperçu de la photo"), ("s3i-3-incertain.jpg", "L'IA hésite (41 %)"), ("s3i-4-correction-manuelle.jpg", "Correction manuelle"), ("s3i-5-fiche-carte.jpg", "Fiche de la carte")],
+        "icones": True,
         "chiffres": [("64", "tests PHPUnit"), ("54", "tests Python"), ("37", "tests Vitest"), ("12/12", "parcours de bout en bout")],
     },
     {
@@ -73,8 +74,9 @@ SPRINTS = [
         "bien": ["Test a trouvé un bug réel (dernier exemplaire)", "Script de bout en bout : 17 vérifications"],
         "moins": ["Docker et CI jamais exécutés", "Actions externes revenues 4 sprints de suite"],
         "actions": ["Docker + CI à vérifier sur GitHub", "Mesurer l'IA (essais Qwen concluants)", "Faites depuis : cartes relues, dépôt poussé"],
-        "captures": [("s4-1-collection.jpg", "Ma collection"), ("s4-2-cartes-doublon.jpg", "Cartes et doublon ×2"), ("s4-3-nouvelle-carte.jpg", "Nouvelle carte"), ("s4-4-suppression-compte.jpg", "Suppression de compte"), ("s4-5-confidentialite.jpg", "Confidentialité")],
-        "chiffres": [("79", "tests PHPUnit"), ("53", "tests Vitest"), ("66", "tests Python"), ("17/17", "parcours de bout en bout")],
+        "captures": [("s4i-1-collection.jpg", "Ma collection"), ("s4i-2-cartes-doublon.jpg", "Cartes et doublon ×2"), ("s4i-3-nouvelle-carte.jpg", "Nouvelle carte"), ("s4i-4-suppression-compte.jpg", "Suppression de compte"), ("s4i-5-confidentialite.jpg", "Confidentialité")],
+        "icones": True,
+        "chiffres": [("0,95", "confiance moyenne, bonne réponse (mesure de l'équipe)"), ("0,47", "confiance moyenne, mauvaise réponse (mesure de l'équipe)"), ("198", "tests : 79 PHP, 53 interface, 66 Python"), ("17/17", "parcours de bout en bout")],
     },
 ]
 
@@ -158,12 +160,16 @@ def build_slide(prs, d):
     text(slide, 5.1, 0.62, 7.85, 0.85, d["objectif"], size=13)
 
     box(slide, 5.05, 1.6, 7.98, 5.6)
-    label(slide, 5.1, 1.63, 7.5, f"CAPTURES DE L'INCRÉMENT (version du tag sprint-{n}, écran de téléphone 375 px)")
+    if d.get("icones"):
+        label(slide, 5.1, 1.63, 7.8, "CAPTURES DE L'INCRÉMENT : interface avec icônes (les emoji ont été remplacés par des icônes)", size=11.5)
+        text(slide, 5.1, 1.88, 7.8, 0.22, "Mise à jour visuelle réalisée après le Sprint 4 ; les écrans sont ceux du sprint, vus avec la nouvelle interface.", size=8.5, color=LINE)
+    else:
+        label(slide, 5.1, 1.63, 7.5, f"CAPTURES DE L'INCRÉMENT (version du tag sprint-{n}, emoji, écran de téléphone 375 px)", size=11.5)
     slot_w, gap = 1.44, 0.1
     x0 = 5.05 + (7.98 - (5 * slot_w + 4 * gap)) / 2
     for i, (file, caption) in enumerate(d["captures"]):
         x = x0 + i * (slot_w + gap)
-        picture(slide, CAP / file, x, 2.0, slot_w, 3.3)
+        picture(slide, CAP / file, x, 2.15, slot_w, 3.15)
         text(slide, x - 0.04, 5.33, slot_w + 0.08, 0.42, caption, size=9, bold=True, align=PP_ALIGN.CENTER)
     # chiffres cles
     tile_w = 1.85
