@@ -12,6 +12,8 @@
     <env name="POSTGRES_DB" value="dechetsmasters_test"/>
     <env name="POSTGRES_USER" value="dechets"/>
     <env name="POSTGRES_PASSWORD" value="dechets_dev"/>
+    <env name="APP_ENV" value="test"/>
+    <env name="AI_CONFIDENCE_THRESHOLD" value="0.6"/>
     <env name="JWT_SECRET" value="test-secret-0123456789-0123456789-abcdef"/>
   </php>
 </phpunit>

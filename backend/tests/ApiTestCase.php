@@ -10,6 +10,7 @@ abstract class ApiTestCase extends TestCase
     protected function setUp(): void
     {
         Database::connection()->exec('TRUNCATE users RESTART IDENTITY CASCADE');
+        Services::setAi(null);
     }
 
     /**
