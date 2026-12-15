@@ -67,10 +67,11 @@ class WasteDetector:
         )
 
         detections: list[dict[str, Any]] = []
+        text_labels = results[0]["text_labels"] if "text_labels" in results[0] else results[0]["labels"]
         for box, score, label in zip(
             results[0]["boxes"],
             results[0]["scores"],
-            results[0]["labels"],
+            text_labels,
         ):
             box_values = [float(value) for value in box.detach().cpu().tolist()]
             detections.append(
