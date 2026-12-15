@@ -47,7 +47,7 @@ Aucun point engagé n'a été abandonné. La vitesse réelle (9,5 points par spr
 | Dette de vérification | Exécuter GroundingDINO avec ses poids, mesurer avec `scripts/evaluate_model.py` | Moyen |
 | Dette de contenu | Relecture des 30 cartes par le PO ; vraies photos pour la démonstration | Petit |
 | Dette de sécurité | Limitation des tentatives de connexion, cookie `HttpOnly`, réinitialisation du mot de passe, export des données | Moyen |
-| Sauvegarde | Envoi des commits et des tags sur le dépôt GitHub de l'équipe | Immédiat |
+| Sauvegarde | **Fait après la fin du Sprint 4** : `main`, les tags `sprint-1` à `sprint-4` et les 23 branches de fonctionnalité sont sur le dépôt GitHub de l'équipe. Reste à observer la première exécution de la CI (onglet « Actions ») | Fait |
 
 ## 4. Qualité mesurée
 
@@ -71,12 +71,12 @@ Aucun point engagé n'a été abandonné. La vitesse réelle (9,5 points par spr
 | Adoption (collection pas assez attractive) | Collection avec progression, doublons, cartes verrouillées ; à tester auprès de vrais joueurs (équipe jumelle). |
 | Bugs au lancement | Réduits par 198 tests et un script de bout en bout ; la CI n'a pas encore tourné. |
 | Absence d'un développeur | Documentation, historique par branches, README ; la connaissance est écrite. |
-| **Perte de données** | **Non traité** : le dépôt GitHub n'a pas reçu les quatre sprints (accès en écriture manquant). Risque ouvert tant que l'envoi n'est pas fait. |
+| **Perte de données** | **Traité tardivement** : pendant les quatre sprints, le dépôt GitHub n'a rien reçu (accès en écriture manquant sur la machine de travail), donc le risque est resté ouvert. L'envoi complet (commits, tags, branches) a été fait après le Sprint 4, une fois l'accès configuré. |
 | Retard de réponse du client | Deux relectures du PO demandées trois fois sans retour : exactement ce risque, observé. |
 | Statistiques environnementales | Opportunité : les scans (étiquette, confiance, carte, date) sont enregistrés sans photo ; il manque le lieu (volontairement non collecté). |
 
 ## 6. Cohérence avec le contexte du cours
 
 - Trois livrables écrits par sprint (planning, journal technique, revue, rétrospective) et un tag Git par sprint (`sprint-1` à `sprint-4`).
-- Chaque rétrospective évalue l'effet des actions de la précédente ; celles qui n'ont pas été tenues sont dites telles (Docker, relecture des cartes, GitHub).
+- Chaque rétrospective évalue l'effet des actions de la précédente ; celles qui n'ont pas été tenues sont dites telles (Docker, relecture des cartes, GitHub : ce dernier point n'a été réglé qu'après le dernier sprint).
 - Les retours de l'équipe jumelle ne sont **pas inventés** : chaque revue contient les questions à leur poser et un tableau vide à compléter.

@@ -64,7 +64,7 @@ Objectif : collection personnelle, modèle d'IA branchable et mesurable, RGPD, R
 | 5 | Refonte nécessaire des aides de test du scan | Les nouveaux tests de collection réutilisaient des fonctions privées | Extraction d'un `trait ScanHelpers`. |
 | 6 | Défaut de typage du test de scan (`collection` devenue obligatoire dans le type de réponse) | Évolution du type `ScanResult` | Valeur par défaut `null` dans l'aide de test. |
 | 7 | Message de commit erroné : « 11 tests » pour l'outil de mesure | Chiffre écrit de mémoire ; il y en a 12 | Chiffre exact dans ce journal. |
-| 8 | Docker, la CI et GitHub non vérifiables ou inaccessibles depuis la machine de travail | Docker absent, pas d'accès à GitHub Actions, accès en écriture au dépôt manquant | Risques consignés dans le bilan ; actions D1 à D3. |
+| 8 | Docker, la CI et GitHub non vérifiables ou inaccessibles depuis la machine de travail | Docker absent, pas d'accès à GitHub Actions, accès en écriture au dépôt manquant | Risques consignés dans le bilan ; accès GitHub configuré après le sprint et dépôt mis à jour (`main`, 4 tags, 23 branches) ; Docker et CI restent à vérifier (D1). |
 
 ## 5. Tests exécutés
 
