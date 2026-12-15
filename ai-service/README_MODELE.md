@@ -105,7 +105,24 @@ Variables utiles : `AI_BACKEND`, `AI_MODEL_DIR` (autre dossier de modèle), `LAB
 
 Le seuil de confiance en dessous duquel le joueur doit corriger est réglé côté backend PHP (`AI_CONFIDENCE_THRESHOLD`, 0,6 par défaut). Pour GroundingDINO, dont les scores sont plus bas, une valeur proche de `GROUNDING_DINO_CONFIRMATION_THRESHOLD` (0,55) est plus adaptée.
 
-## 5. Le classifieur de démonstration (`mock`)
+## 5. Avec Docker, et mesurer le modèle sur de vraies photos
+
+```bash
+# Service IA avec le vrai modèle (image de plusieurs Go, poids téléchargés au premier scan)
+docker compose -f docker-compose.yml -f docker-compose.model.yml up --build
+```
+
+Pour **mesurer** le modèle et **régler le seuil de confiance**, organiser des photos par carte attendue (un sous-dossier par slug, `inconnu/` pour les déchets sans carte) puis lancer :
+
+```bash
+python scripts/evaluate_model.py photos/ --url http://127.0.0.1:8000
+```
+
+Le rapport donne la précision globale et par carte, les principales confusions, et pour chaque seuil la couverture (part des photos tranchées sans correction) et la précision de ces photos. Il recommande le plus petit seuil qui atteint la précision visée (90 % par défaut) : c'est la valeur à mettre dans `AI_CONFIDENCE_THRESHOLD`. Attention : avec le `mock`, le résultat dépend du nom du fichier, la mesure n'a donc aucun sens ; elle ne vaut qu'avec un vrai modèle.
+
+Une fois l'application utilisée, `db/queries/scan_quality.sql` mesure le taux de correction réel des joueurs (scans corrigés / scans tranchés par l'IA).
+
+## 6. Le classifieur de démonstration (`mock`)
 
 Résultat déterministe (même image, même réponse). Le **nom du fichier** permet de démontrer chaque parcours sans vraie photo :
 
@@ -118,7 +135,7 @@ Résultat déterministe (même image, même réponse). Le **nom du fichier** per
 
 Des images d'exemple sont dans `docs/demo/`.
 
-## 6. Ce qui a été testé, et ce qui ne l'a pas été
+## 7. Ce qui a été testé, et ce qui ne l'a pas été
 
 | Élément | État |
 |---|---|
@@ -126,4 +143,6 @@ Des images d'exemple sont dans `docs/demo/`.
 | Chargeur **ONNX** | Testé avec un vrai petit modèle ONNX généré dans le test |
 | Adaptateur **GroundingDINO** | Testé avec un détecteur simulé ; **jamais exécuté avec les vrais poids** sur la machine de développement du projet (disque insuffisant pour torch et les poids) |
 | Chargeurs **Keras** et **PyTorch** | Code écrit, cas d'erreur testés ; **non testés avec de vrais fichiers de modèle** |
+| Outil `scripts/evaluate_model.py` | Testé (calculs, seuil recommandé, cas limites) et essayé sur le service réel en mode `mock` ; **jamais sur un vrai modèle** |
+| Image Docker avec modèle (`WITH_MODEL=1`) | Écrite, **jamais construite** (Docker absent de la machine de développement) |
 | Précision sur de vraies photos de déchets | **Non mesurée** : 6 des 13 points IA restent au backlog (amélioration avec de vraies photos de la rade de Brest) |

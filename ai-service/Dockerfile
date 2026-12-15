@@ -1,9 +1,14 @@
 FROM python:3.12-slim
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-# Pour le vrai modele (GroundingDINO, Keras, ONNX, PyTorch), installer aussi
-# requirements-model.txt : voir ai-service/README_MODELE.md
+ARG WITH_MODEL=0
+COPY requirements.txt requirements-model.txt ./
+# Image legere par defaut (mock). WITH_MODEL=1 ajoute torch (version CPU) et transformers pour GroundingDINO,
+# plusieurs Go : voir docker-compose.model.yml et README_MODELE.md.
+RUN if [ "$WITH_MODEL" = "1" ]; then \
+      pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-model.txt; \
+    else \
+      pip install --no-cache-dir -r requirements.txt; \
+    fi
 COPY . .
 EXPOSE 8000
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
