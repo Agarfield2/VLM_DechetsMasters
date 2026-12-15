@@ -27,7 +27,7 @@ detector = WasteDetector(
     text_threshold=TEXT_THRESHOLD,
 )
 
-# Classifieur utilise par /predict : mock ou vrai modele selon AI_BACKEND (voir README_MODELE.md)
+# Classifieur de /predict : Qwen par defaut; mock ou GroundingDINO selon AI_BACKEND.
 classifier = build_classifier(detector)
 
 

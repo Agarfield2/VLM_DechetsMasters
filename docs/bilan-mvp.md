@@ -72,6 +72,14 @@ Aucun point engagé n'a été abandonné. La vitesse réelle (9,5 points par spr
 | Bugs au lancement | Réduits par 198 tests et un script de bout en bout ; la CI n'a pas encore tourné. |
 | Absence d'un développeur | Documentation, historique par branches, README ; la connaissance est écrite. |
 | **Perte de données** | **Traité tardivement** : pendant les quatre sprints, le dépôt GitHub n'a rien reçu (accès en écriture manquant sur la machine de travail), donc le risque est resté ouvert. L'envoi complet (commits, tags, branches) a été fait après le Sprint 4, une fois l'accès configuré. |
+
+### Mise à jour post-MVP (décembre 2026)
+
+Qwen2.5-VL-7B-Instruct quantifié Q4_K_M est maintenant le classifieur par défaut
+de `/predict`, choisi après essais manuels sur le site. Le serveur `llama-server`
+et les poids Qwen doivent être présents et lancés séparément. Le benchmark TACO
+réalisé mesure la localisation de boîtes et ne remplace pas une évaluation de
+classification; les scores de confiance de Qwen ne sont pas calibrés.
 | Retard de réponse du client | Deux relectures du PO demandées trois fois sans retour : exactement ce risque, observé. |
 | Statistiques environnementales | Opportunité : les scans (étiquette, confiance, carte, date) sont enregistrés sans photo ; il manque le lieu (volontairement non collecté). |
 

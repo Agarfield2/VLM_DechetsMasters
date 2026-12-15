@@ -125,9 +125,9 @@ class MockClassifierTests(unittest.TestCase):
 
 
 class FactoryTests(unittest.TestCase):
-    def test_defaults_to_mock_without_model_files(self):
+    def test_defaults_to_qwen_without_model_files(self):
         with tempfile.TemporaryDirectory() as empty:
-            self.assertIsInstance(build_classifier(ai_api.detector, Path(empty), backend=""), MockClassifier)
+            self.assertIsInstance(build_classifier(ai_api.detector, Path(empty), backend=""), QwenVisionClassifier)
 
     def test_explicit_model_without_files_uses_team_grounding_dino(self):
         with tempfile.TemporaryDirectory() as empty:
@@ -137,17 +137,26 @@ class FactoryTests(unittest.TestCase):
     def test_model_file_present_selects_model_classifier(self):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "waste.onnx").write_bytes(b"x")
-            self.assertIsInstance(build_classifier(ai_api.detector, Path(folder), backend=""), ModelClassifier)
+            self.assertIsInstance(build_classifier(ai_api.detector, Path(folder), backend="model"), ModelClassifier)
+
+    def test_qwen_remains_default_when_local_model_file_exists(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "waste.onnx").write_bytes(b"x")
+            classifier = build_classifier(ai_api.detector, Path(folder), backend="")
+            self.assertIsInstance(classifier, QwenVisionClassifier)
 
     def test_qwen_backend_selects_the_vision_classifier(self):
         self.assertIsInstance(build_classifier(ai_api.detector, backend="qwen"), QwenVisionClassifier)
+
+    def test_mock_backend_can_be_selected_explicitly(self):
+        self.assertIsInstance(build_classifier(ai_api.detector, backend="mock"), MockClassifier)
 
     def test_unknown_backend_is_rejected(self):
         with self.assertRaises(ValueError):
             build_classifier(ai_api.detector, backend="magic")
 
-    def test_default_service_starts_in_mock_mode(self):
-        self.assertEqual(ai_api.classifier.name, "mock")
+    def test_default_service_starts_in_qwen_mode(self):
+        self.assertEqual(ai_api.classifier.name, "qwen2.5-vl")
 
 
 class GroundingDinoAdapterTests(unittest.TestCase):
@@ -325,6 +334,9 @@ class OnnxLoaderTests(unittest.TestCase):
 class PredictEndpointTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(ai_api.app)
+        self.classifier_patch = patch.object(ai_api, "classifier", MockClassifier())
+        self.classifier_patch.start()
+        self.addCleanup(self.classifier_patch.stop)
 
     def post(self, name="photo.png", content=None, content_type="image/png"):
         return self.client.post("/predict", files={"file": (name, content if content is not None else png(), content_type)})

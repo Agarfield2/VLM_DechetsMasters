@@ -1,4 +1,4 @@
-# Dependances legeres : suffisent pour AI_BACKEND=mock (demo, tests, CI).
+# Dependances legeres : mock et client Qwen (serveur llama.cpp externe); voir requirements-model.txt pour GroundingDINO.
 fastapi>=0.115,<1
 uvicorn[standard]>=0.30,<1
 python-multipart>=0.0.9,<1

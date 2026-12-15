@@ -18,7 +18,7 @@ Source : TD1 « Backlog Scrum » (10 novembre 2026) et TD2 « Risques et opportu
 | 4 | Affichage des cartes | Must | 3 | Oui | S2 | Terminé (S2) |
 | 5 | Système de rareté | Should | 2 | Oui | S2 | Terminé (S2) |
 | 6 | Recherche et scan des déchets | Must | 8 | Oui | S3 | Terminé (S3) |
-| 7 | Reconnaissance des déchets par IA | Could | 13 | Oui, en partie (7 sur 13) | S3 (4) et S4 (3) | 7 points livrés (S3 : 4, S4 : 3), 6 au backlog, modèle réel non validé |
+| 7 | Reconnaissance des déchets par IA | Could | 13 | Oui, en partie (7 sur 13) | S3 (4) et S4 (3) | Qwen2.5-VL est le classifieur par défaut après essais manuels; 6 points restent au backlog et la qualité de classification n'a pas encore de benchmark dédié |
 | 8 | Collection personnelle | Must | 5 | Oui | S4 | Terminé (S4) |
 | 9 | Score utilisateur | Should | 3 | Non | Hors MVP | Reporté (non commencé) |
 | 10 | Système de coins | Should | 3 | Non | Hors MVP | Reporté (non commencé) |
