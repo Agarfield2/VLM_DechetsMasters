@@ -103,6 +103,8 @@ Les tests PHP **refusent** de tourner sur une base dont le nom ne finit pas par 
 
 Copier `.env.example` en `.env` pour les modifier (Docker). Aucun secret n'est versionné ; les valeurs par défaut de développement sont **à changer** en production (`JWT_SECRET`, `POSTGRES_PASSWORD`). Un script de démonstration commenté est dans [docs/demo-script.md](docs/demo-script.md).
 
+**Rapport de suivi complet** (les 4 sprints : planning, journal technique, revue, rétrospective, fonctionnalités livrées, bilan, réflexion) : [docs/rapport-de-suivi.md](docs/rapport-de-suivi.md), et sa version Word [docs/rapport-de-suivi.docx](docs/rapport-de-suivi.docx). Pour le régénérer après une modification d'un rapport de sprint : `pip install python-docx && python scripts/build_rapport.py`.
+
 ## 📌 Présentation du projet
 
 DechetsMasters est une application inspirée du principe de collection de cartes de jeux comme Wikimasters. Son objectif est de transformer le ramassage des déchets en une expérience ludique, motivante et éducative.
