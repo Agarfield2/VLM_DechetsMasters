@@ -14,6 +14,9 @@ type Detection = {
 
 type DetectionResult = {
   detected: boolean
+  status: 'confirmation_required' | 'low_confidence' | 'no_detection'
+  needs_confirmation: boolean
+  confirmation_threshold: number
   categories: string[]
   top_detection: Detection | null
   detections: Detection[]
@@ -25,12 +28,14 @@ export default function Scan() {
   const [result, setResult] = useState<DetectionResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [confirmedDetection, setConfirmedDetection] = useState<string | null>(null)
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.files?.[0] ?? null
     setFile(selected)
     setResult(null)
     setError(null)
+    setConfirmedDetection(null)
 
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl)
@@ -102,6 +107,26 @@ export default function Scan() {
                 {' - '}
                 {Math.round(result.top_detection.confidence * 100)} %
               </p>
+              {result.status === 'confirmation_required' && (
+                <div>
+                  <p>Confirmez-vous cette identification avant toute attribution de récompense ?</p>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmedDetection(result.top_detection?.label ?? null)}
+                  >
+                    Confirmer
+                  </button>
+                  <button type="button" onClick={() => setConfirmedDetection(null)}>
+                    Ce n'est pas ça
+                  </button>
+                </div>
+              )}
+              {result.status === 'low_confidence' && (
+                <p>Confiance insuffisante. Une confirmation humaine est nécessaire.</p>
+              )}
+              {confirmedDetection && (
+                <p role="status">Déchet confirmé : {confirmedDetection}</p>
+              )}
               <ul>
                 {result.detections.map((detection, index) => (
                   <li key={`${detection.label}-${index}`}>
