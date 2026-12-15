@@ -94,11 +94,36 @@ Une erreur de normalisation ou d'ordre des canaux ne plante pas : le modèle ré
 
 ## 4. Lancer
 
+### Windows (PowerShell)
+
+Depuis la racine du dépôt, créer un environnement Python isolé. Le premier appel au modèle télécharge automatiquement ses poids depuis Hugging Face.
+
+```powershell
+python -m venv ai-service\.venv
+$python = ".\ai-service\.venv\Scripts\python.exe"
+& $python -m pip install --upgrade pip
+
+# Pour un GPU NVIDIA, installer d'abord la version CUDA de PyTorch adaptée
+# au pilote depuis https://pytorch.org/get-started/locally/
+# Exemple testé sur RTX 3060 avec CUDA 11.8 :
+& $python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu118
+
+& $python -m pip install -r ai-service\requirements-model.txt
+Set-Location ai-service
+$env:AI_BACKEND = "model"
+$env:GROUNDING_DINO_MODEL_ID = "IDEA-Research/grounding-dino-tiny"
+& .\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Sans GPU, omettre la commande PyTorch CUDA et installer seulement `requirements-model.txt` (inférence CPU, plus lente). Vérifier que `GET http://127.0.0.1:8000/health` indique `classifier.backend` à `grounding-dino`. Le chargement est paresseux : `model_loaded` reste faux jusqu'à la première requête d'inférence.
+
+Pour une installation Linux/macOS, depuis la racine du dépôt :
+
 ```bash
+python3 -m venv ai-service/.venv
+ai-service/.venv/bin/python -m pip install -r ai-service/requirements-model.txt
 cd ai-service
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt            # + requirements-model.txt pour un vrai modèle
-AI_BACKEND=model uvicorn main:app --host 127.0.0.1 --port 8000
+AI_BACKEND=model .venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
 Variables utiles : `AI_BACKEND`, `AI_MODEL_DIR` (autre dossier de modèle), `LABELS_MAPPING_PATH`, `WASTE_CATEGORIES` (classes demandées à GroundingDINO ; par défaut, toutes celles du mapping), et les seuils `GROUNDING_DINO_*` documentés dans [../docs/architecture/architecture-technique.md](../docs/architecture/architecture-technique.md).
@@ -122,6 +147,36 @@ Le rapport donne la précision globale et par carte, les principales confusions,
 
 Une fois l'application utilisée, `db/queries/scan_quality.sql` mesure le taux de correction réel des joueurs (scans corrigés / scans tranchés par l'IA).
 
+### Benchmark des boîtes sur TACO
+
+Pour évaluer la localisation des déchets plutôt que la classification en cartes, télécharger les annotations et les aperçus 640 px du jeu [TACO officiel](https://github.com/pedropro/TACO), puis comparer les boîtes de `/detect` aux annotations COCO avec IoU 0,5 :
+
+```powershell
+$python = ".\ai-service\.venv\Scripts\python.exe"
+& $python scripts\download_taco.py .local\taco --limit 100 --seed 42
+& $python scripts\evaluate_taco.py .local\taco --url http://127.0.0.1:8000 --iou 0.5 --limit 100 --seed 42
+```
+
+Omettre `--limit 100` sur les deux commandes pour télécharger et évaluer les 1 500 images. Le seed fixe rend un échantillon limité reproductible. Les aperçus évitent de transférer plusieurs Go et les annotations sont redimensionnées à leur résolution.
+
+Le rapport est **class-agnostic** : une détection compte comme correcte si sa boîte recouvre une boîte annotée, quelle que soit l'étiquette TACO. Le prompt par défaut est `trash, litter, waste`. Il donne précision, rappel, F1, latence et débit; il ne mesure pas la qualité de classification par catégorie. Chaque boîte annotée ne peut être appariée qu'à une détection, par score décroissant, avec IoU supérieur ou égal au seuil. Les images absentes et erreurs HTTP sont signalées.
+
+#### Résultat du 15 décembre 2026
+
+GroundingDINO tiny (`IDEA-Research/grounding-dino-tiny`) sur RTX 3060 Laptop 6 Go, PyTorch 2.7.1+cu118, Transformers 4.57.3. Échantillon aléatoire reproductible de 100 images TACO réduites à 640 px, 321 boîtes annotées, prompt `trash, litter, waste`, IoU 0,5. Le modèle a été préchargé; la latence de démarrage et le téléchargement des poids ne sont pas inclus :
+
+| Mesure | Résultat |
+|---|---:|
+| Vrais positifs / faux positifs / faux négatifs | 78 / 44 / 243 |
+| Précision (boîtes) | 63,9 % |
+| Rappel (boîtes) | 24,3 % |
+| F1 | 35,2 % |
+| Latence moyenne / médiane / p95 | 0,538 / 0,531 / 0,594 s/image |
+| Débit séquentiel | 1,86 image/s |
+| Erreurs API | 0 / 100 |
+
+Ce résultat est une mesure **préliminaire**, pas un mAP : l'appariement est class-agnostic et l'échantillon ne couvre qu'une partie du jeu. Le rappel faible indique que le prompt générique manque beaucoup d'objets annotés; le seuil, les catégories et les filtres de petites boîtes influencent aussi le résultat. `/detect` utilise le détecteur GroundingDINO même si `AI_BACKEND=mock` sélectionne le classifieur mock pour `/predict`.
+
 ## 6. Le classifieur de démonstration (`mock`)
 
 Résultat déterministe (même image, même réponse). Le **nom du fichier** permet de démontrer chaque parcours sans vraie photo :
@@ -141,8 +196,8 @@ Des images d'exemple sont dans `docs/demo/`.
 |---|---|
 | `MockClassifier`, `labels_mapping.json`, fabrique, `/predict`, `/health`, erreurs | Testés (`python -m unittest discover -s tests`) |
 | Chargeur **ONNX** | Testé avec un vrai petit modèle ONNX généré dans le test |
-| Adaptateur **GroundingDINO** | Testé avec un détecteur simulé ; **jamais exécuté avec les vrais poids** sur la machine de développement du projet (disque insuffisant pour torch et les poids) |
+| Adaptateur **GroundingDINO** | Exécuté avec les vrais poids sur GPU NVIDIA (`/detect`) et testé sur 100 images TACO |
 | Chargeurs **Keras** et **PyTorch** | Code écrit, cas d'erreur testés ; **non testés avec de vrais fichiers de modèle** |
-| Outil `scripts/evaluate_model.py` | Testé (calculs, seuil recommandé, cas limites) et essayé sur le service réel en mode `mock` ; **jamais sur un vrai modèle** |
+| Outils `scripts/download_taco.py` et `scripts/evaluate_taco.py` | Testés; échantillon TACO évalué avec IoU 0,5, rapport ci-dessus |
 | Image Docker avec modèle (`WITH_MODEL=1`) | Écrite, **jamais construite** (Docker absent de la machine de développement) |
-| Précision sur de vraies photos de déchets | **Non mesurée** : 6 des 13 points IA restent au backlog (amélioration avec de vraies photos de la rade de Brest) |
+| Qualité de classification par catégorie sur de vraies photos | **Non mesurée**; le benchmark TACO ci-dessus évalue uniquement le recouvrement des boîtes, sans comparer les classes |
