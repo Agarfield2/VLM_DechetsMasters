@@ -11,7 +11,7 @@ Objectif : un joueur peut créer un compte, se connecter, parcourir le catalogue
 | Points livrés | 10 (Compte et connexion 5, Affichage des cartes 3, Rareté 2) |
 | Marge non utilisée | 2 points (laissée volontairement libre, voir la rétrospective) |
 | Tests PHPUnit | 41 tests, 101 assertions, tous réussis |
-| Tests Vitest | 22 tests, tous réussis (14 ajoutés au Sprint 2 en plus des 5 du Sprint 1, plus 3 de rareté et fiche) |
+| Tests Vitest | 22 tests, tous réussis (17 ajoutés au Sprint 2 en plus des 5 du Sprint 1) |
 | Tag Git | `sprint-2` |
 
 ## 2. Tâches réalisées
@@ -64,7 +64,7 @@ Non faite : rien du périmètre engagé. Action A1 (Docker) toujours non réalis
 
 | Test | Résultat |
 |---|---|
-| PHPUnit : `JwtTest` (7), `ValidatorTest` (cas multiples), `AuthApiTest` (11), `CardApiTest` (11), soit 41 tests | OK, 101 assertions |
+| PHPUnit : `JwtTest` (7), `ValidatorTest` (11), `AuthApiTest` (12), `CardApiTest` (11), soit 41 tests | OK, 101 assertions |
 | Vitest : navigation (5), authentification (9), catalogue et fiche (8) | 22 sur 22 |
 | `npx tsc -b`, `npx oxlint`, `npm run build` | Aucune erreur, aucun avertissement après correction, build réussi (JS 87,6 ko gzip) |
 | Appels `curl` sur le serveur PHP réel (`/health`, inscription, connexion, `/me`, filtre de rareté, `OPTIONS`, JSON invalide) | Conformes |
