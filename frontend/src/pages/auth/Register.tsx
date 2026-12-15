@@ -60,7 +60,7 @@ export default function Register() {
             aria-describedby={errors.consent ? 'consent-error' : undefined} />
           <label htmlFor="consent">
             J'accepte que mon email et mon pseudo soient utilisés pour gérer mon compte. Mes photos ne sont
-            pas conservées après l'analyse.
+            pas conservées après l'analyse. <Link to="/confidentialite">Confidentialité</Link>
           </label>
         </div>
         {errors.consent && <p id="consent-error" className="field__error" role="alert">{errors.consent}</p>}

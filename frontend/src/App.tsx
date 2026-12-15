@@ -6,7 +6,9 @@ import CardDetail from './pages/catalogue/CardDetail'
 import Catalogue from './pages/catalogue/Catalogue'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
+import Collection from './pages/collection/Collection'
 import Home from './pages/Home'
+import Privacy from './pages/Privacy'
 import Profile from './pages/profile/Profile'
 import Scan from './pages/scan/Scan'
 
@@ -20,10 +22,11 @@ export default function App() {
         <Route path="connexion" element={<Login />} />
         <Route path="inscription" element={<Register />} />
         <Route element={<ProtectedRoute />}>
-          <Route path="collection" element={<ComingSoon icon="📚" title="Ma collection">Ta collection de cartes sera disponible bientôt.</ComingSoon>} />
+          <Route path="collection" element={<Collection />} />
           <Route path="scan" element={<Scan />} />
           <Route path="profil" element={<Profile />} />
         </Route>
+        <Route path="confidentialite" element={<Privacy />} />
         <Route path="*" element={<ComingSoon icon="🧭" title="Page introuvable">Cette page n'existe pas. Retourne à l'accueil pour continuer la chasse.</ComingSoon>} />
       </Route>
     </Routes>

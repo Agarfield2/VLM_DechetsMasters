@@ -17,7 +17,7 @@ export default function Layout() {
         <Outlet />
       </div>
       <footer className="footer">
-        DechetsMasters, projet ISEN M2 : zéro déchet dans la rade de Brest.
+        DechetsMasters, projet ISEN M2 : zéro déchet dans la rade de Brest. <Link to="/confidentialite">Confidentialité</Link>
       </footer>
     </div>
   )

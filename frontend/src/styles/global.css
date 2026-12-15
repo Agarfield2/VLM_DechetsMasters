@@ -142,3 +142,23 @@ img { max-width: 100%; }
 .picker__item > span:nth-child(2) { flex: 1; font-weight: 600; }
 .picker__item:hover:not(:disabled) { background: var(--c-bg); }
 .picker__item:disabled { opacity: 0.6; cursor: wait; }
+
+/* ---- Collection, confidentialite (Sprint 4) ---- */
+.progress-card { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-lg); padding: var(--s-4) var(--s-5); margin-bottom: var(--s-4); }
+.progress-card__figure { font-size: 1.4rem; margin: 0 0 var(--s-2); }
+.bar { height: 14px; background: var(--c-line); border-radius: 999px; overflow: hidden; }
+.bar__fill { height: 100%; background: var(--c-primary); border-radius: 999px; transition: width 0.3s; }
+.family-progress { list-style: none; margin: 0 0 var(--s-4); padding: 0; display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+.family-progress li { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); padding: var(--s-2) var(--s-3); }
+.card-grid--list { list-style: none; padding: 0; }
+.card-tile--locked { opacity: 0.55; border-style: dashed; background: var(--c-bg); }
+.owned { position: relative; height: 100%; }
+.owned > .card-tile { height: 100%; }
+.owned__count { position: absolute; top: -8px; right: -6px; min-width: 2.2rem; text-align: center; background: var(--c-ink); color: #fff; font-weight: 800; border-radius: 999px; padding: 2px 8px; font-size: 0.9rem; }
+.notice--success { border-color: var(--c-primary); background: #e7f5f2; }
+.panel--danger { border-color: #e7b4ae; }
+.btn--danger { background: var(--c-danger); }
+.btn--danger:hover { background: #8e1a10; }
+.prose { max-width: 40rem; margin: 0 auto; }
+.prose h2 { margin-top: var(--s-5); }
+.footer a { color: inherit; }

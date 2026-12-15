@@ -1,5 +1,5 @@
 import { api } from './api'
-import type { Card, ScanInfo, ScanResult } from '../types'
+import type { Card, CollectionGain, ScanInfo, ScanResult } from '../types'
 
 export const scanService = {
   /** Envoie la photo. Le consentement est transmis au serveur, qui refuse sans lui. */
@@ -11,5 +11,5 @@ export const scanService = {
   },
   /** Correction manuelle : confirme la suggestion ou choisit une autre carte. */
   resolve: (scanId: number, slug: string, token: string) =>
-    api<{ scan: ScanInfo; card: Card }>(`/scans/${scanId}/resolve`, { method: 'POST', body: { slug }, token }),
+    api<{ scan: ScanInfo; card: Card; collection: CollectionGain }>(`/scans/${scanId}/resolve`, { method: 'POST', body: { slug }, token }),
 }
