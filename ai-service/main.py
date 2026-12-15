@@ -17,7 +17,7 @@ from services.image_recognition import InvalidImageError, recognize_waste, valid
 
 app = FastAPI(
     title="DechetsMasters AI",
-    description="GroundingDINO open-set waste detection service",
+    description="Waste classification and open-set detection service",
     version="1.0.0",
 )
 
@@ -27,7 +27,7 @@ detector = WasteDetector(
     text_threshold=TEXT_THRESHOLD,
 )
 
-# Classifieur utilise par /predict : mock ou vrai modele selon AI_BACKEND (voir README_MODELE.md)
+# Classifieur de /predict : Qwen par defaut; mock ou GroundingDINO selon AI_BACKEND.
 classifier = build_classifier(detector)
 
 

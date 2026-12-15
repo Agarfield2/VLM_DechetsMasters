@@ -1,4 +1,5 @@
-# Surcharge qui branche le VRAI modele (GroundingDINO, ou un modele depose dans ai-service/model/).
+# Surcharge optionnelle : elle remplace le Qwen par defaut par GroundingDINO
+# (ou un modele depose dans ai-service/model/).
 # Usage : docker compose -f docker-compose.yml -f docker-compose.model.yml up --build
 # Attention : image de plusieurs Go ; les poids sont telecharges depuis Hugging Face au premier scan
 # (volume hf-cache pour ne le faire qu'une fois). Voir ai-service/README_MODELE.md.

@@ -145,7 +145,7 @@ def qwen_predictor(url: str, model: str, timeout: float = 300.0):
             detail = error.read().decode("utf-8", errors="replace")
             raise ValueError(f"Qwen API HTTP {error.code}: {detail[:160]}") from error
 
-        payload = json.loads(result["choices"][0]["message"]["content"])
+        payload = parse_qwen_response(result["choices"][0]["message"]["content"])
         return {"detections": normalize_qwen_detections(payload, width, height)}
 
     return predict
@@ -172,6 +172,22 @@ def normalize_qwen_detections(payload: dict, width: int, height: int) -> list[di
             }
         )
     return detections
+
+
+def parse_qwen_response(content: str) -> dict:
+    text = content.strip()
+    if text.startswith("```"):
+        newline = text.find("\n")
+        if newline < 0:
+            raise ValueError("Qwen returned an incomplete fenced JSON response")
+        text = text[newline + 1 :].strip()
+        if text.endswith("```"):
+            text = text[:-3].strip()
+
+    payload = json.loads(text)
+    if not isinstance(payload, dict) or not isinstance(payload.get("detections"), list):
+        raise ValueError("Qwen response must contain a detections array")
+    return payload
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -225,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
         "missing_images": missing,
         "seed": args.seed,
         "iou_threshold": args.iou,
-        "matching": "class-specific, greedy by confidence",
+        "matching": "cigarette-only prompt and ground truth; class-agnostic IoU matching, greedy by confidence",
         "qwen_model": args.qwen_model,
         "qwen_warmup_seconds_including_first_image": qwen_warmup_seconds,
         "results": results,

@@ -43,7 +43,7 @@ Ajouts non prévus au planning : script `scripts/smoke-test.sh`, images de démo
 | `POST /api/scan` change de contrat par rapport à sa première version : connexion et consentement requis, réponse `identified` / `uncertain` / `unknown` | C'est le parcours produit du TD1 (carte retrouvée en base, correction manuelle). |
 | Mapping des classes dans `ai-service/labels_mapping.json`, côté IA, et `/predict` renvoie directement le `slug` | Le fichier est au plus près du modèle (c'est lui qu'on adapte quand le modèle change) ; PHP ne fait que chercher la carte. |
 | Seuil de confiance côté PHP (`AI_CONFIDENCE_THRESHOLD`, 0,6) | Même règle de repli quel que soit le classifieur. À régler à 0,55 avec GroundingDINO (seuil de confirmation d'Armand). |
-| `AI_BACKEND` absent : `model` si un fichier de modèle est présent, sinon `mock` | La démo fonctionne toujours, sans réglage. |
+| À la fin du Sprint 3, `AI_BACKEND` absent : `model` si un fichier de modèle est présent, sinon `mock` | Comportement historique de la démo à cette date; voir le README pour le défaut actuel (Qwen). |
 | `AI_BACKEND=model` sans fichier : détecteur GroundingDINO de l'équipe | C'est le seul « modèle » disponible à ce jour et il ne nécessite aucun fichier local. |
 | Mock déterministe, **piloté par le nom du fichier** (`megot.png`, `photo-flou.png`, `objet-inconnu.png`) | Permet de démontrer et tester les trois issues sans vraies photos. Limite assumée : ce n'est pas de l'IA. |
 | Importations paresseuses (`onnxruntime`, `keras`, `torch`, `transformers`) | Le service démarre sans bibliothèques lourdes ; une dépendance manquante donne un message clair (503) et non un plantage. |

@@ -82,9 +82,12 @@ jobs:
     name: Parcours complet sur la pile Docker
     runs-on: ubuntu-latest
     needs: [backend, frontend, ai-service]
+    env:
+      AI_BACKEND: mock
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose up -d --build
+      - name: Démarrer la pile avec le mock déterministe pour le smoke test
+        run: docker compose up -d --build
       - name: Attendre l'API
         run: |
           for i in $(seq 1 60); do

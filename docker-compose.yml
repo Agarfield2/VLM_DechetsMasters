@@ -1,4 +1,4 @@
-# Lancement complet : docker compose up --build
+# Lancement complet : démarrer llama-server Qwen sur l'hôte, puis docker compose up --build.
 # Variables : copier .env.example en .env (des valeurs par defaut de developpement existent).
 services:
   db:
@@ -25,8 +25,12 @@ services:
   ai-service:
     build: ./ai-service
     environment:
-      AI_BACKEND: ${AI_BACKEND:-mock}
+      AI_BACKEND: ${AI_BACKEND:-qwen}
+      AI_MAX_IMAGE_PIXELS: ${AI_MAX_IMAGE_PIXELS:-24000000}
       GROUNDING_DINO_MODEL_ID: ${GROUNDING_DINO_MODEL_ID:-IDEA-Research/grounding-dino-tiny}
+      QWEN_API_URL: ${QWEN_API_URL:-http://host.docker.internal:11434/v1}
+      QWEN_MODEL: ${QWEN_MODEL:-qwen2.5-vl-7b}
+      QWEN_TIMEOUT: ${QWEN_TIMEOUT:-180}
     volumes:
       - ./ai-service/model:/app/model:ro
     ports:

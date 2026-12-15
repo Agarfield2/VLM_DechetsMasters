@@ -1,6 +1,6 @@
 # Architecture technique
 
-Document complémentaire : [architecture-technique.md](architecture/architecture-technique.md) (service de reconnaissance GroundingDINO, rédigé par Armand Beharel).
+Document complémentaire : [architecture-technique.md](architecture/architecture-technique.md) (Qwen par défaut pour la classification `/predict`; GroundingDINO pour la détection `/detect`).
 
 Ce document est mis à jour à chaque sprint. Les décisions sont aussi tracées dans le `journal-technique.md` de chaque sprint.
 
@@ -17,7 +17,7 @@ Ce document est mis à jour à chaque sprint. Les décisions sont aussi tracées
         |  HTTP multipart (image)
         v
  Service IA Python (FastAPI)
- Classifier = MockClassifier | ModelClassifier (GroundingDINO, Keras, ONNX, PyTorch)
+ Classifier = QwenVisionClassifier (par défaut) | MockClassifier | ModelClassifier (GroundingDINO, Keras, ONNX, PyTorch)
 ```
 
 ### Flux d'un scan (TD1)
@@ -48,8 +48,8 @@ Ce document est mis à jour à chaque sprint. Les décisions sont aussi tracées
 | Base de données | Schéma unique `db/schema.sql` + `db/seed.sql`, chargés à la création du volume Docker | Simple pour un MVP ; migration à prévoir si une base existe déjà (`docker compose down -v` en développement). |
 | Illustrations des cartes | Emoji | Aucun droit d'image à gérer, zéro poids ; illustrations dessinées à prévoir après le MVP. |
 | Polices | Polices système | Aucun appel à un service tiers (RGPD), chargement instantané. |
-| IA | Interface `Classifier` à deux implémentations, choisie par `AI_BACKEND` | Le parcours fonctionne sans modèle (démo, tests, CI) ; le modèle réel se branche sans toucher au reste. Voir `ai-service/README_MODELE.md`. |
-| Modèle IA de l'équipe | GroundingDINO (détection zero-shot, Hugging Face), commit « IA » d'Armand | Zero-shot : on peut décrire les classes en texte sans entraînement. Coût : ~Go de dépendances et lenteur sur CPU. |
+| IA | Interface `Classifier` choisie par `AI_BACKEND`; Qwen2.5-VL est le défaut, mock et GroundingDINO sont alternatifs | `/predict` classe les déchets avec Qwen; `/detect` garde les boîtes GroundingDINO. Le service llama.cpp de Qwen doit être lancé à part. Voir `ai-service/README_MODELE.md`. |
+| Modèle IA de l'équipe | GroundingDINO (détection zero-shot, Hugging Face), commit « IA » d'Armand | Utilisé par `/detect` et sélectionnable pour `/predict`; Qwen est le classifieur par défaut du site. |
 | Mobile first | Barre de navigation basse en dessous de 768 px, haute au-dessus ; cibles tactiles de 48 px minimum | Cible principale : le téléphone sur le terrain. |
 
 ## 4. Modèle de données

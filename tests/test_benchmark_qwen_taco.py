@@ -85,6 +85,16 @@ class CigaretteDatasetTests(unittest.TestCase):
 
 
 class QwenPredictionTests(unittest.TestCase):
+    def test_parses_json_wrapped_in_a_markdown_fence(self):
+        payload = benchmark.parse_qwen_response(
+            '```json\n{"detections":[{"box":[100,200,500,800]}]}\n```'
+        )
+        self.assertEqual(payload, {"detections": [{"box": [100, 200, 500, 800]}]})
+
+    def test_rejects_responses_without_a_detections_array(self):
+        with self.assertRaisesRegex(ValueError, "detections array"):
+            benchmark.parse_qwen_response('{"objects":[]}')
+
     def test_scales_normalized_coordinates_to_image_pixels(self):
         detections = benchmark.normalize_qwen_detections(
             {"detections": [{"box": [100, 200, 500, 800]}]},

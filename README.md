@@ -15,9 +15,12 @@ Le MVP (4 sprints Scrum) est utilisable : **inscription, connexion, catalogue de
 
 La version avec icônes a été fusionnée dans `main` (branche `feat/ui-icons`, conservée). L'ancienne version reste récupérable : `git checkout sprint-4` pour la consulter, puis `git checkout main` pour revenir à la version actuelle.
 
-### Option A : Docker (tout en une commande)
+### Option A : Docker (application; serveur Qwen séparé)
 
-Prérequis : Docker avec Docker Compose.
+Prérequis : Docker avec Docker Compose et le serveur Qwen local démarré. Le
+classifieur par défaut est Qwen2.5-VL (`AI_BACKEND=qwen` dans `.env`); le mode
+`mock` reste disponible pour les démonstrations déterministes. Les poids et la
+commande CUDA sont indiqués dans le [guide Qwen](ai-service/README_MODELE.md).
 
 ```bash
 docker compose up --build
@@ -35,21 +38,27 @@ docker compose down -v && docker compose up --build
 
 ### Option B : sans Docker (testée)
 
-Prérequis : PHP 8.1+ avec `pdo_pgsql` et `curl`, Composer, PostgreSQL 15+ (binaires `initdb`, `pg_ctl`, `psql`), Node 20+, Python 3.10+. Quatre terminaux :
+Prérequis : PHP 8.1+ avec `pdo_pgsql` et `curl`, Composer, PostgreSQL 15+ (binaires `initdb`, `pg_ctl`, `psql`), Node 20+, Python 3.10+, le runtime et les poids Qwen. Cinq terminaux :
+
+Démarrer le serveur Qwen avant l'API IA (instructions et téléchargement des poids :
+[guide Qwen](ai-service/README_MODELE.md)).
 
 ```bash
 # 1. Base de données (cluster local sur le port 5433, avec schéma, 30 cartes et comptes de démo)
 scripts/local-db.sh start
 
-# 2. Service IA (mode démonstration par défaut)
+# 2. Serveur Qwen (commande et fichiers requis : voir le guide Qwen)
+# Laisser ce terminal ouvert; écoute sur 127.0.0.1:11434.
+
+# 3. Service IA (Qwen par défaut)
 cd ai-service && python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --host 127.0.0.1 --port 8000
 
-# 3. API PHP
+# 4. API PHP
 scripts/dev-backend.sh          # http://127.0.0.1:8080
 
-# 4. Interface
+# 5. Interface
 cd frontend && npm install && npm run dev      # http://localhost:5173
 ```
 
@@ -66,9 +75,11 @@ Créés par `db/demo_users.sql` (**développement et démonstration uniquement**
 
 On peut aussi créer son propre compte depuis `/inscription`.
 
-### Essayer le scan sans modèle d'IA
+### Démonstration déterministe sans modèle
 
-Sans modèle, le service IA tourne en mode `mock` : le résultat dépend du **nom du fichier** envoyé. Images fournies dans [docs/demo/](docs/demo/) :
+Pour la démonstration scriptée, le mode `mock` donne des réponses déterministes
+pilotées par le **nom du fichier**. Il faut le choisir explicitement (`AI_BACKEND=mock`)
+avant de lancer le service IA. Images fournies dans [docs/demo/](docs/demo/) :
 
 | Fichier | Résultat |
 |---|---|
@@ -76,9 +87,15 @@ Sans modèle, le service IA tourne en mode `mock` : le résultat dépend du **no
 | `photo-flou.png` | Incertain (41 %) : confirmer ou corriger |
 | `objet-inconnu.png` | Inconnu : choisir la carte dans la liste |
 
-### Brancher le modèle d'IA
+### Modèles de reconnaissance
 
-Le service IA choisit son classifieur avec `AI_BACKEND` (`mock` ou `model`). Pour le vrai modèle (détecteur **GroundingDINO** de l'équipe, ou un modèle ONNX, Keras ou PyTorch déposé dans `ai-service/model/`) :
+Qwen2.5-VL est le classifieur par défaut de `POST /predict`. Son serveur local
+`llama-server` doit rester démarré ; les poids ne sont pas inclus dans Git.
+La configuration, le lancement CUDA et le retour à GroundingDINO sont détaillés
+dans [ai-service/README_MODELE.md](ai-service/README_MODELE.md).
+
+GroundingDINO reste disponible comme backend alternatif pour la classification
+et comme détecteur de boîtes sur `/detect` :
 
 ```bash
 pip install -r ai-service/requirements-model.txt        # torch, transformers (plusieurs Go)
@@ -86,7 +103,10 @@ AI_BACKEND=model uvicorn main:app --port 8000            # depuis ai-service/
 docker compose -f docker-compose.yml -f docker-compose.model.yml up --build   # variante Docker
 ```
 
-Guide complet (formats, prétraitement, `labels_mapping.json`, mesure sur de vraies photos) : [ai-service/README_MODELE.md](ai-service/README_MODELE.md). Le contrat d'origine du détecteur est décrit dans [docs/architecture/architecture-technique.md](docs/architecture/architecture-technique.md). **Le modèle réel n'a pas encore été exécuté avec ses poids ni mesuré sur de vraies photos** (voir le bilan).
+Le benchmark TACO de localisation de boîtes est documenté dans le guide IA ;
+il ne mesure pas la qualité de classification d'image. Les essais manuels du
+parcours du site ont conduit à garder Qwen par défaut, avec correction manuelle
+si la prédiction est incertaine ou fausse.
 
 ### Lancer les tests
 
@@ -94,7 +114,7 @@ Guide complet (formats, prétraitement, `labels_mapping.json`, mesure sur de vra
 |---|---|---|
 | PHP (79 tests) | `cd backend && composer install && ./vendor/bin/phpunit` | Base de test créée par `scripts/local-db.sh start` (`dechetsmasters_test`) |
 | Interface (53 tests) | `cd frontend && npm test` (types : `npx tsc -b`, lint : `npm run lint`) | `npm install` |
-| Python (66 tests, 1 ignoré sans PyTorch) | `pip install -r ai-service/requirements-dev.txt && python -m unittest discover -s tests -p "test_*.py"` | |
+| Python (90 tests; 1 ignoré si PyTorch absent) | `pip install -r ai-service/requirements-dev.txt && python -m unittest discover -s tests -p "test_*.py"` | |
 | Parcours complet (17 vérifications) | `scripts/smoke-test.sh` | Pile lancée (options A ou B) |
 
 Les tests PHP **refusent** de tourner sur une base dont le nom ne finit pas par `_test` (ils vident la table `users`).
@@ -391,7 +411,7 @@ Le travail sera organisé en plusieurs sprints avec des objectifs et des livrabl
 | Création de compte et connexion | Terminé (Sprint 2) |
 | Affichage des cartes et système de rareté | Terminé (Sprint 2) |
 | Recherche et scan des déchets | Terminé (Sprint 3) |
-| Reconnaissance par IA | Partiel : 7 points sur 13, modèle réel non validé |
+| Reconnaissance par IA | Qwen2.5-VL est le classifieur par défaut; essais manuels positifs, évaluation de classification systématique encore à faire |
 | Collection personnelle | Terminé (Sprint 4) |
 | RGPD minimal | Fait : consentement, mots de passe hachés, photos non conservées, suppression du compte |
 | Score, coins, marché, amis et échanges | Hors MVP (reportés) |
@@ -414,6 +434,10 @@ Après la réalisation du MVP, plusieurs améliorations pourront être envisagé
 
 **Notre ambition est de transformer un geste écologique en une expérience collective, ludique et valorisante.**
 
-## Intégration GroundingDINO
+## Modèles de reconnaissance
 
-Le service IA utilise GroundingDINO pour proposer des détections de déchets à partir d'une photographie. Il est maintenant enveloppé dans une interface `Classifier` (voir [ai-service/README_MODELE.md](ai-service/README_MODELE.md)) : le détecteur est utilisé quand `AI_BACKEND=model` et qu'aucun autre modèle n'est déposé dans `ai-service/model/`. Les contrats d'API, les variables de configuration et les limites sont décrits dans la [documentation technique](docs/architecture/architecture-technique.md#service-de-reconnaissance-des-déchets). L'installation et le lancement sont décrits en haut de ce fichier.
+Qwen2.5-VL est le classifieur par défaut de `/predict`; GroundingDINO reste
+utilisé par `/detect` et peut être choisi pour `/predict` avec `AI_BACKEND=model`.
+Les contrats et limites sont décrits dans la
+[documentation technique](docs/architecture/architecture-technique.md#service-de-reconnaissance-des-déchets)
+et le lancement des modèles dans [ai-service/README_MODELE.md](ai-service/README_MODELE.md).

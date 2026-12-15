@@ -1,15 +1,17 @@
 # Architecture technique
 
-> **Mise à jour du Sprint 3.** `POST /api/scan` ne relaie plus la détection brute : il exige une connexion et le champ `consent`, appelle le service IA sur `POST /predict` (`label`, `confidence`, `slug`) et renvoie `scan.status` (`identified`, `uncertain`, `unknown`) avec la carte ou une suggestion, puis `POST /api/scans/{id}/resolve` pour la correction manuelle. Le contrat d'origine décrit ci-dessous (détection avec boîtes, `status` : `confirmation_required`, `low_confidence`, `no_detection`) reste disponible, inchangé, sur `POST /api/scan/detect` (connexion requise) côté PHP et `POST /detect` côté Python. Voir [../architecture.md](../architecture.md) et [../../ai-service/README_MODELE.md](../../ai-service/README_MODELE.md).
+> **Mise à jour post-MVP.** `POST /api/scan` exige une connexion et le champ `consent`, appelle le service IA sur `POST /predict` (`label`, `confidence`, `slug`) et renvoie `scan.status` (`identified`, `uncertain`, `unknown`) avec la carte ou une suggestion. Qwen2.5-VL est le classifieur par défaut; l'ancien contrat de détection avec boîtes reste disponible sur `POST /api/scan/detect` (PHP) et `POST /detect` (Python), tous deux avec GroundingDINO. Voir [../architecture.md](../architecture.md) et [../../ai-service/README_MODELE.md](../../ai-service/README_MODELE.md).
 
 
 ## Service de reconnaissance des déchets
 
-Le prototype utilise GroundingDINO via l'API Transformers de Hugging Face.
-GroundingDINO est un détecteur open-set : il reçoit une image et des expressions
-textuelles, puis renvoie des objets candidats avec leur libellé, leur score et
-une boîte de détection. Il ne détermine pas à lui seul la consigne de tri et ne
-garantit pas qu'un objet identifié est un déchet.
+Le classifieur par défaut de `/predict` est Qwen2.5-VL-7B-Instruct, exécuté
+localement par `llama-server` avec une quantification GGUF Q4_K_M. Le backend
+PHP appelle le service FastAPI, qui transmet l'image au serveur Qwen via son API
+compatible OpenAI. GroundingDINO reste le détecteur open-set de `/detect` :
+il reçoit une image et des expressions textuelles, puis renvoie les objets
+candidats avec libellé, score et boîte. Aucun des deux modèles ne garantit
+qu'un objet identifié est un déchet ni quelle est la consigne de tri.
 
 ### Flux de requête
 
@@ -19,20 +21,20 @@ Navigateur React
         |
         v
 Backend PHP : validation et relais HTTP
-  POST /detect (multipart/form-data, champ file)
+  POST /predict (multipart/form-data, champ file)
         |
         v
 Service FastAPI
-  validation image -> GroundingDINO -> filtres -> JSON
+  validation image -> QwenVisionClassifier -> llama-server -> JSON
         |
         v
-React affiche le résultat et demande confirmation
+React affiche le résultat; l'utilisateur confirme ou corrige
 ```
 
-Le service Python est indépendant : PHP ne charge pas le modèle. Le modèle est
-chargé lors de la première inférence, puis réutilisé par le processus Python.
-Le périphérique est choisi automatiquement entre CUDA et CPU. Le premier appel
-peut télécharger le modèle et ses poids depuis Hugging Face.
+Le service Python et `llama-server` sont deux processus indépendants : PHP ne
+charge aucun modèle. Les poids Qwen doivent être présents localement et le
+serveur doit être démarré avant les analyses. GroundingDINO utilise CUDA si
+disponible et reste séparé sur `/detect` ou avec `AI_BACKEND=model`.
 
 ### Installer et démarrer en développement
 
@@ -44,16 +46,19 @@ python -m venv .venv
 python -m pip install -r ai-service\requirements.txt
 ```
 
-PyTorch peut nécessiter une installation adaptée au système et à la version de
-CUDA. En cas de GPU NVIDIA, installer d'abord la version PyTorch correspondant
-à la machine en suivant le [sélecteur officiel PyTorch](https://pytorch.org/get-started/locally/).
-Sans GPU compatible, le service utilise le CPU.
+L'installation de PyTorch/CUDA n'est requise que pour GroundingDINO. Pour
+sélectionner ce backend alternatif, suivre les instructions de la section
+GroundingDINO du [guide du service IA](../../ai-service/README_MODELE.md).
 
-Configurer les variables avant de démarrer le service :
+Lancer d'abord `llama-server` selon les étapes du
+[guide Qwen](../../ai-service/README_MODELE.md).
+Puis configurer l'adresse du serveur Qwen et démarrer le service Python :
 
 ```powershell
 $env:AI_SERVICE_URL = "http://127.0.0.1:8000"
 $env:AI_SERVICE_TIMEOUT = "60"
+$env:QWEN_API_URL = "http://127.0.0.1:11434/v1"
+$env:QWEN_MODEL = "qwen2.5-vl-7b"
 $env:GROUNDING_DINO_MODEL_ID = "IDEA-Research/grounding-dino-tiny"
 ```
 
@@ -98,7 +103,12 @@ Exemple :
   "status": "ok",
   "model": "IDEA-Research/grounding-dino-tiny",
   "model_loaded": false,
-  "device": "not-loaded"
+  "device": "not-loaded",
+  "classifier": {
+    "backend": "qwen2.5-vl",
+    "ready": true,
+    "model": "qwen2.5-vl-7b"
+  }
 }
 ```
 
@@ -198,6 +208,10 @@ Les variables lues par le service Python sont définies dans
 
 | Variable | Défaut | Rôle |
 |---|---:|---|
+| `AI_BACKEND` | `qwen` | Classifieur de `/predict` : `qwen` (défaut), `mock` ou `model` (GroundingDINO/modèle local) |
+| `QWEN_API_URL` | `http://127.0.0.1:11434/v1` | API OpenAI-compatible du serveur Qwen; dans Docker, `host.docker.internal` |
+| `QWEN_MODEL` | `qwen2.5-vl-7b` | Alias exposé par `llama-server` |
+| `QWEN_TIMEOUT` | `180` secondes | Délai maximal d'attente de Qwen |
 | `GROUNDING_DINO_MODEL_ID` | `IDEA-Research/grounding-dino-tiny` | Identifiant Hugging Face du modèle |
 | `GROUNDING_DINO_BOX_THRESHOLD` | `0.35` | Seuil de détection des boîtes |
 | `GROUNDING_DINO_TEXT_THRESHOLD` | `0.25` | Seuil d'association texte-détection |
@@ -206,7 +220,7 @@ Les variables lues par le service Python sont définies dans
 | `GROUNDING_DINO_NMS_IOU_THRESHOLD` | `0.5` | Seuil de recouvrement pour supprimer les boîtes redondantes |
 | `WASTE_CATEGORIES` | Liste de 8 catégories | Catégories par défaut, séparées par des virgules |
 | `AI_MAX_UPLOAD_SIZE` | `10485760` | Taille maximale d'image en octets |
-| `AI_MAX_IMAGE_PIXELS` | `12000000` | Nombre maximal de pixels après décodage |
+| `AI_MAX_IMAGE_PIXELS` | `24000000` | Nombre maximal de pixels après décodage |
 
 Le backend PHP lit également les variables suivantes :
 

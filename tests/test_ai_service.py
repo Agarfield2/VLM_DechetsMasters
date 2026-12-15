@@ -20,9 +20,9 @@ from services.image_recognition import (
 )
 
 
-def image_bytes(image_format: str = "PNG") -> bytes:
+def image_bytes(image_format: str = "PNG", size: tuple[int, int] = (32, 32)) -> bytes:
     buffer = io.BytesIO()
-    Image.new("RGB", (32, 32), color=(30, 120, 220)).save(buffer, format=image_format)
+    Image.new("RGB", size, color=(30, 120, 220)).save(buffer, format=image_format)
     return buffer.getvalue()
 
 
@@ -53,6 +53,13 @@ class ImageRecognitionTests(unittest.TestCase):
         image = validate_and_load_image(image_bytes("PNG"), "image/png")
         self.assertEqual(image.mode, "RGB")
         self.assertEqual(image.size, (32, 32))
+
+    def test_validate_typical_high_resolution_phone_photo(self):
+        image = validate_and_load_image(
+            image_bytes("JPEG", (4032, 3024)),
+            "image/jpeg",
+        )
+        self.assertEqual(image.size, (4032, 3024))
 
     def test_reject_empty_image(self):
         with self.assertRaises(InvalidImageError):

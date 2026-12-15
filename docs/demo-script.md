@@ -4,10 +4,11 @@ Public : le professeur, ou l'équipe jumelle. Format : démo en direct sur tél�
 
 ## Préparation (avant la démo)
 
-1. Lancer la pile (voir le README, option A ou B) et vérifier : `scripts/smoke-test.sh` doit afficher « Tout est OK ».
-2. Ouvrir `http://localhost:5173` en vue mobile (375 px), **déconnecté**.
-3. Garder `docs/demo/` ouvert dans le sélecteur de fichiers. Compte de démo : `demo@dechetsmasters.test` / `demo-motdepasse-1`.
-4. (Facultatif) Un terminal prêt avec `curl -s localhost:8000/health`.
+1. Pour reproduire exactement les résultats ci-dessous, lancer le service IA avec `AI_BACKEND=mock`; les images de démonstration sont des illustrations et Qwen peut les classer autrement. Le lancement normal utilise Qwen par défaut (voir le README).
+2. Lancer la pile et vérifier : `scripts/smoke-test.sh` doit afficher « Tout est OK ».
+3. Ouvrir `http://localhost:5173` en vue mobile (375 px), **déconnecté**.
+4. Garder `docs/demo/` ouvert dans le sélecteur de fichiers. Compte de démo : `demo@dechetsmasters.test` / `demo-motdepasse-1`.
+5. (Facultatif) Un terminal prêt avec `curl -s localhost:8000/health`.
 
 ## Déroulé
 
@@ -29,12 +30,13 @@ Public : le professeur, ou l'équipe jumelle. Format : démo en direct sur tél�
 | Symptôme | Réponse |
 |---|---|
 | L'inscription répond « Impossible de joindre le serveur » | L'API PHP n'est pas lancée : `scripts/dev-backend.sh`. |
-| Le scan répond « service indisponible » | Le service IA n'est pas lancé (c'est aussi la démonstration du repli) : `uvicorn main:app --port 8000` dans `ai-service/`. |
+| Le scan répond « service indisponible » | Vérifier `GET /health`, puis démarrer le serveur Qwen si `classifier.backend` vaut `qwen2.5-vl`; voir le README IA. |
 | Le catalogue est vide | Base non initialisée : `scripts/local-db.sh reset`. |
-| Les images de démo donnent un autre résultat | Le service IA est en mode `model` : relancer sans `AI_BACKEND=model`. |
+| Les images de démo donnent un autre résultat | La pile utilise le Qwen par défaut : pour la démo déterministe, redémarrer le service IA avec `AI_BACKEND=mock`. |
 
 ## Ce qu'il faut dire honnêtement
 
-- Le classifieur utilisé en démo est un **mock** piloté par le nom de fichier : il montre le parcours, pas la qualité de la reconnaissance.
-- Le détecteur GroundingDINO de l'équipe est branché derrière la même interface mais n'a **pas été mesuré sur de vraies photos** : 6 des 13 points d'IA restent au backlog.
+- Le classifieur par défaut du site est **Qwen2.5-VL**. Les essais manuels ont conduit à le préférer à l'ancien résultat variable; sa qualité n'a toutefois pas été mesurée par un benchmark de classification dédié et son score de confiance n'est pas calibré.
+- Le benchmark TACO de Qwen porte sur la localisation de boîtes, pas la classification du parcours `/predict`. GroundingDINO reste utilisé pour `/detect` et est évalué séparément dans le guide IA.
+- Le mode `mock`, piloté par le nom de fichier, sert uniquement à reproduire le scénario de démonstration.
 - Les illustrations de cartes sont des emoji, le contenu des cartes attend la relecture du PO.

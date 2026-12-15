@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -22,6 +23,7 @@ from classifiers import (  # noqa: E402
     MockClassifier,
     ModelClassifier,
     ModelUnavailableError,
+    QwenVisionClassifier,
     build_classifier,
 )
 
@@ -123,9 +125,9 @@ class MockClassifierTests(unittest.TestCase):
 
 
 class FactoryTests(unittest.TestCase):
-    def test_defaults_to_mock_without_model_files(self):
+    def test_defaults_to_qwen_without_model_files(self):
         with tempfile.TemporaryDirectory() as empty:
-            self.assertIsInstance(build_classifier(ai_api.detector, Path(empty), backend=""), MockClassifier)
+            self.assertIsInstance(build_classifier(ai_api.detector, Path(empty), backend=""), QwenVisionClassifier)
 
     def test_explicit_model_without_files_uses_team_grounding_dino(self):
         with tempfile.TemporaryDirectory() as empty:
@@ -135,14 +137,26 @@ class FactoryTests(unittest.TestCase):
     def test_model_file_present_selects_model_classifier(self):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "waste.onnx").write_bytes(b"x")
-            self.assertIsInstance(build_classifier(ai_api.detector, Path(folder), backend=""), ModelClassifier)
+            self.assertIsInstance(build_classifier(ai_api.detector, Path(folder), backend="model"), ModelClassifier)
+
+    def test_qwen_remains_default_when_local_model_file_exists(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "waste.onnx").write_bytes(b"x")
+            classifier = build_classifier(ai_api.detector, Path(folder), backend="")
+            self.assertIsInstance(classifier, QwenVisionClassifier)
+
+    def test_qwen_backend_selects_the_vision_classifier(self):
+        self.assertIsInstance(build_classifier(ai_api.detector, backend="qwen"), QwenVisionClassifier)
+
+    def test_mock_backend_can_be_selected_explicitly(self):
+        self.assertIsInstance(build_classifier(ai_api.detector, backend="mock"), MockClassifier)
 
     def test_unknown_backend_is_rejected(self):
         with self.assertRaises(ValueError):
             build_classifier(ai_api.detector, backend="magic")
 
-    def test_default_service_starts_in_mock_mode(self):
-        self.assertEqual(ai_api.classifier.name, "mock")
+    def test_default_service_starts_in_qwen_mode(self):
+        self.assertEqual(ai_api.classifier.name, "qwen2.5-vl")
 
 
 class GroundingDinoAdapterTests(unittest.TestCase):
@@ -173,6 +187,40 @@ class GroundingDinoAdapterTests(unittest.TestCase):
         tiny = {"xmin": 0.0, "ymin": 0.0, "xmax": 1.0, "ymax": 1.0}
         detector = self.FakeDetector([{"label": "battery", "confidence": 0.9, "box": tiny}])
         self.assertEqual(GroundingDinoClassifier(detector).predict(solid((9, 9, 9))).confidence, 0.0)
+
+
+class QwenVisionClassifierTests(unittest.TestCase):
+    def test_predicts_and_canonicalizes_a_label_from_the_api(self):
+        response = io.BytesIO(
+            json.dumps(
+                {"choices": [{"message": {"content": '{"label":"cigarette","confidence":0.83}'}}]}
+            ).encode("utf-8")
+        )
+        classifier = QwenVisionClassifier(api_url="http://qwen/v1", model="qwen-test", timeout=5)
+
+        with patch("classifiers.qwen.urllib.request.urlopen", return_value=response) as urlopen:
+            prediction = classifier.predict(solid((10, 20, 30)))
+
+        self.assertEqual((prediction.label, prediction.confidence), ("cigarette butt", 0.83))
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, "http://qwen/v1/chat/completions")
+        self.assertEqual(json.loads(request.data)["model"], "qwen-test")
+
+    def test_rejects_confidence_outside_the_valid_range(self):
+        with self.assertRaisesRegex(ValueError, "between 0 and 1"):
+            QwenVisionClassifier._parse_prediction(
+                '{"label":"plastic bottle","confidence":1.2}',
+                labels.known_labels(),
+            )
+
+    def test_unavailable_api_is_reported_as_model_unavailable(self):
+        classifier = QwenVisionClassifier(api_url="http://qwen/v1", timeout=1)
+        with patch(
+            "classifiers.qwen.urllib.request.urlopen",
+            side_effect=urllib.error.URLError("offline"),
+        ):
+            with self.assertRaisesRegex(ModelUnavailableError, "Qwen API is unavailable"):
+                classifier.predict(solid((10, 20, 30)))
 
 
 class ModelClassifierErrorTests(unittest.TestCase):
@@ -286,6 +334,9 @@ class OnnxLoaderTests(unittest.TestCase):
 class PredictEndpointTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(ai_api.app)
+        self.classifier_patch = patch.object(ai_api, "classifier", MockClassifier())
+        self.classifier_patch.start()
+        self.addCleanup(self.classifier_patch.stop)
 
     def post(self, name="photo.png", content=None, content_type="image/png"):
         return self.client.post("/predict", files={"file": (name, content if content is not None else png(), content_type)})
@@ -298,6 +349,30 @@ class PredictEndpointTests(unittest.TestCase):
         self.assertEqual(body["confidence"], 0.93)
         self.assertEqual(body["slug"], "megot")
         self.assertEqual(body["backend"], "mock")
+
+    def test_qwen_result_uses_the_existing_prediction_contract(self):
+        response = io.BytesIO(
+            json.dumps(
+                {"choices": [{"message": {"content": '{"label":"cigarette butt","confidence":0.82}'}}]}
+            ).encode("utf-8")
+        )
+        classifier = QwenVisionClassifier(api_url="http://qwen/v1", timeout=5)
+        with patch.object(ai_api, "classifier", classifier), patch(
+            "classifiers.qwen.urllib.request.urlopen",
+            return_value=response,
+        ):
+            result = self.post("photo.png")
+
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(
+            {key: result.json()[key] for key in ("label", "confidence", "slug", "backend")},
+            {
+                "label": "cigarette butt",
+                "confidence": 0.82,
+                "slug": "megot",
+                "backend": "qwen2.5-vl",
+            },
+        )
 
     def test_unknown_class_has_null_slug(self):
         body = self.post("inconnu.png").json()
