@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import CardPicker from '../../components/CardPicker'
 import CardSheet from '../../components/CardSheet'
+import CollectionNotice from '../../components/CollectionNotice'
 import { useAuth } from '../../hooks/useAuth'
 import { ApiError } from '../../services/api'
 import { scanService } from '../../services/scanService'
-import type { Card, ScanResult } from '../../types'
+import type { Card, CollectionGain, ScanResult } from '../../types'
 
 const MAX_BYTES = 10 * 1024 * 1024
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp']
@@ -15,7 +17,7 @@ type Step =
   | { name: 'analysing' }
   | { name: 'result'; result: ScanResult }
   | { name: 'picking'; result: ScanResult }
-  | { name: 'done'; card: Card; by: 'ai' | 'player' }
+  | { name: 'done'; card: Card; gain: CollectionGain }
 
 export default function Scan() {
   const { token } = useAuth()
@@ -89,7 +91,7 @@ export default function Scan() {
     setError(null)
     try {
       const resolved = await scanService.resolve(result.scan.id, card.slug, token)
-      setStep({ name: 'done', card: resolved.card, by: 'player' })
+      setStep({ name: 'done', card: resolved.card, gain: resolved.collection })
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : 'Impossible d\'enregistrer ton choix.')
     } finally {
@@ -112,7 +114,7 @@ export default function Scan() {
             <input id="scan-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <label htmlFor="scan-consent">
               J'accepte que ma photo soit envoyée pour être analysée par l'IA. Elle n'est pas conservée : seule la
-              carte trouvée est enregistrée.
+              carte trouvée est enregistrée. <Link to="/confidentialite">En savoir plus</Link>
             </label>
           </div>
 
@@ -149,6 +151,7 @@ export default function Scan() {
       {step.name === 'result' && step.result.scan.status === 'identified' && step.result.card && (
         <section aria-labelledby="result-title">
           <h2 id="result-title">Déchet identifié ({percent(step.result.scan.confidence)})</h2>
+          <CollectionNotice gain={step.result.collection} />
           <CardSheet card={step.result.card} />
           <div className="scan-actions">
             <button type="button" className="btn btn--ghost" onClick={() => setStep({ name: 'picking', result: step.result })}>
@@ -191,6 +194,7 @@ export default function Scan() {
       {step.name === 'done' && (
         <section aria-labelledby="done-title">
           <h2 id="done-title">Carte retenue</h2>
+          <CollectionNotice gain={step.gain} />
           <CardSheet card={step.card} />
           <div className="scan-actions">
             <button type="button" className="btn" onClick={restart}>Scanner un autre déchet</button>

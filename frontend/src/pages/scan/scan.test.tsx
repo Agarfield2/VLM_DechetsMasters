@@ -33,7 +33,7 @@ function stack(scanResponse: ScanResult | Response, resolved: Card = BUTT) {
   })
 }
 
-const result = (over: Partial<ScanResult> & Pick<ScanResult, 'scan'>): ScanResult => ({ card: null, suggestion: null, ...over })
+const result = (over: Partial<ScanResult> & Pick<ScanResult, 'scan'>): ScanResult => ({ card: null, suggestion: null, collection: null, ...over })
 const calls = (suffix: string) => fetchMock.mock.calls.filter((c) => (c[0] as string).endsWith(suffix))
 
 async function openScan(user: ReturnType<typeof userEvent.setup>) {
@@ -215,5 +215,33 @@ describe('scan : les trois issues', () => {
     await consentAndUpload(user)
     await user.click(await screen.findByRole('button', { name: /scanner un autre déchet/i }))
     expect(await screen.findByRole('heading', { name: /prends ton déchet en photo/i })).toBeInTheDocument()
+  })
+
+  it('annonce une nouvelle carte ajoutée à la collection', async () => {
+    stack(result({ scan: { id: 1, status: 'identified', label: 'plastic bottle', confidence: 0.95 }, card: BOTTLE, collection: { isNew: true, quantity: 1 } }))
+    const user = await openScan(userEvent.setup())
+    await consentAndUpload(user)
+    expect(await screen.findByText(/nouvelle carte ajoutée à ta collection/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /voir ma collection/i })).toHaveAttribute('href', '/collection')
+  })
+
+  it('annonce un doublon avec le nombre d\'exemplaires', async () => {
+    stack(result({ scan: { id: 1, status: 'identified', label: 'plastic bottle', confidence: 0.95 }, card: BOTTLE, collection: { isNew: false, quantity: 3 } }))
+    const user = await openScan(userEvent.setup())
+    await consentAndUpload(user)
+    expect(await screen.findByText(/doublon : tu possèdes maintenant cette carte en 3 exemplaires/i)).toBeInTheDocument()
+  })
+
+  it('annonce l\'ajout après une correction manuelle', async () => {
+    fetchMock.mockImplementation((url: string) => {
+      if (url === '/api/auth/me') return Promise.resolve(jsonResponse({ user: USER }))
+      if (url === '/api/scan') return Promise.resolve(jsonResponse(result({ scan: { id: 8, status: 'unknown', label: 'x', confidence: 0 } }), 201))
+      if (url.endsWith('/resolve')) return Promise.resolve(jsonResponse({ scan: { id: 8, status: 'corrected', label: 'x', confidence: 0 }, card: BATTERY, collection: { isNew: true, quantity: 1 } }))
+      return Promise.resolve(jsonResponse({ count: 1, cards: [BATTERY] }))
+    })
+    const user = await openScan(userEvent.setup())
+    await consentAndUpload(user)
+    await user.click(await screen.findByRole('button', { name: /pile usagée/i }))
+    expect(await screen.findByText(/nouvelle carte ajoutée à ta collection/i)).toBeInTheDocument()
   })
 })

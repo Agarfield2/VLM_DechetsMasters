@@ -62,5 +62,24 @@ export interface ScanResult {
   scan: ScanInfo
   card: Card | null
   suggestion: Card | null
+  collection: CollectionGain | null
   warning?: string
+}
+
+/** Resultat d'un ajout a la collection : nouvelle carte ou doublon. */
+export interface CollectionGain {
+  isNew: boolean
+  quantity: number
+}
+
+export interface OwnedCard extends Card {
+  quantity: number
+  firstObtainedAt: string | null
+}
+
+export interface Collection {
+  progress: { owned: number; total: number; percent: number; duplicates: number; totalCards: number }
+  families: (Family & { owned: number; total: number })[]
+  rarities: (Rarity & { owned: number; total: number })[]
+  cards: OwnedCard[]
 }
