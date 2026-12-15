@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { CardTileData } from '../types'
+import { CardIcon } from './icons'
 
 interface Props {
   card: CardTileData
@@ -10,7 +11,9 @@ interface Props {
 export default function CardTile({ card, to }: Props) {
   const body = (
     <>
-      <div className="card-tile__icon" aria-hidden="true">{card.icon}</div>
+      <div className="card-tile__icon">
+        <CardIcon slug={card.slug} familySlug={card.family.slug} />
+      </div>
       <h3 className="card-tile__name">{card.name}</h3>
       <span className="card-tile__family">{card.family.name}</span>
       <span className="badge">{card.rarity.label}</span>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { cardService } from '../services/cardService'
 import type { Card } from '../types'
+import { CardIcon } from './icons'
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
@@ -44,7 +45,7 @@ export default function CardPicker({ onPick, disabled }: Props) {
           <li key={card.slug}>
             <button type="button" className={`picker__item rarity-${card.rarity.code}`} disabled={disabled}
               onClick={() => onPick(card)}>
-              <span aria-hidden="true">{card.icon}</span>
+              <CardIcon slug={card.slug} familySlug={card.family.slug} size={18} />
               <span>{card.name}</span>
               <span className="badge">{card.rarity.label}</span>
             </button>

@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 
 interface Props {
-  icon: string
+  icon: ReactNode
   title: string
   children: ReactNode
 }
 
-/** Page provisoire d'une section livree dans un prochain sprint. */
+/** Page provisoire ou d'erreur : une icone, un titre, un message. */
 export default function ComingSoon({ icon, title, children }: Props) {
   return (
     <section className="placeholder">

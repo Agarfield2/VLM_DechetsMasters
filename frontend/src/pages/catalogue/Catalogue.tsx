@@ -80,7 +80,7 @@ export default function Catalogue() {
             <select id="family" className="select" value={family} onChange={(e) => setFamily(e.target.value)}>
               <option value="">Toutes les familles</option>
               {families.map((f) => (
-                <option key={f.slug} value={f.slug}>{f.icon} {f.name}</option>
+                <option key={f.slug} value={f.slug}>{f.name}</option>
               ))}
             </select>
           </div>
