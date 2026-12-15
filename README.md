@@ -125,6 +125,8 @@ Copier `.env.example` en `.env` pour les modifier (Docker). Aucun secret n'est v
 
 **Rapport de suivi complet** (les 4 sprints : planning, journal technique, revue, rétrospective, fonctionnalités livrées, bilan, réflexion) : [docs/rapport-de-suivi.md](docs/rapport-de-suivi.md), et sa version Word [docs/rapport-de-suivi.docx](docs/rapport-de-suivi.docx). Pour le régénérer après une modification d'un rapport de sprint : `pip install python-docx && python scripts/build_rapport.py`.
 
+**Compte rendu de sprint en une page** (une diapositive par sprint : objectif, backlog, revue, rétrospective, captures de l'incrément) : [docs/compte-rendu/compte-rendu-sprints.pptx](docs/compte-rendu/compte-rendu-sprints.pptx). Les captures sont de vraies captures de chaque version (tags `sprint-1` à `sprint-4`). Régénération : `pip install python-pptx pillow && python scripts/build_compte_rendu.py`.
+
 ## 📌 Présentation du projet
 
 DechetsMasters est une application inspirée du principe de collection de cartes de jeux comme Wikimasters. Son objectif est de transformer le ramassage des déchets en une expérience ludique, motivante et éducative.
