@@ -827,7 +827,7 @@ Ajouts non prévus au planning : script `scripts/smoke-test.sh`, images de démo
 | `POST /api/scan` change de contrat par rapport à sa première version : connexion et consentement requis, réponse `identified` / `uncertain` / `unknown` | C'est le parcours produit du TD1 (carte retrouvée en base, correction manuelle). |
 | Mapping des classes dans `ai-service/labels_mapping.json`, côté IA, et `/predict` renvoie directement le `slug` | Le fichier est au plus près du modèle (c'est lui qu'on adapte quand le modèle change) ; PHP ne fait que chercher la carte. |
 | Seuil de confiance côté PHP (`AI_CONFIDENCE_THRESHOLD`, 0,6) | Même règle de repli quel que soit le classifieur. À régler à 0,55 avec GroundingDINO (seuil de confirmation d'Armand). |
-| `AI_BACKEND` absent : `model` si un fichier de modèle est présent, sinon `mock` | La démo fonctionne toujours, sans réglage. |
+| À la fin du Sprint 3, `AI_BACKEND` absent : `model` si un fichier de modèle est présent, sinon `mock` | Comportement historique de la démo à cette date; voir le README pour le défaut actuel (Qwen). |
 | `AI_BACKEND=model` sans fichier : détecteur GroundingDINO de l'équipe | C'est le seul « modèle » disponible à ce jour et il ne nécessite aucun fichier local. |
 | Mock déterministe, **piloté par le nom du fichier** (`megot.png`, `photo-flou.png`, `objet-inconnu.png`) | Permet de démontrer et tester les trois issues sans vraies photos. Limite assumée : ce n'est pas de l'IA. |
 | Importations paresseuses (`onnxruntime`, `keras`, `torch`, `transformers`) | Le service démarre sans bibliothèques lourdes ; une dépendance manquante donne un message clair (503) et non un plantage. |
@@ -1404,6 +1404,14 @@ Aucun point engagé n'a été abandonné. La vitesse réelle (9,5 points par spr
 | Bugs au lancement | Réduits par 198 tests et un script de bout en bout ; la CI n'a pas encore tourné. |
 | Absence d'un développeur | Documentation, historique par branches, README ; la connaissance est écrite. |
 | **Perte de données** | **Traité tardivement** : pendant les quatre sprints, le dépôt GitHub n'a rien reçu (accès en écriture manquant sur la machine de travail), donc le risque est resté ouvert. L'envoi complet (commits, tags, branches) a été fait après le Sprint 4, une fois l'accès configuré. |
+
+#### Mise à jour post-MVP (décembre 2026)
+
+Qwen2.5-VL-7B-Instruct quantifié Q4_K_M est maintenant le classifieur par défaut
+de `/predict`, choisi après essais manuels sur le site. Le serveur `llama-server`
+et les poids Qwen doivent être présents et lancés séparément. Le benchmark TACO
+réalisé mesure la localisation de boîtes et ne remplace pas une évaluation de
+classification; les scores de confiance de Qwen ne sont pas calibrés.
 | Retard de réponse du client | Deux relectures du PO demandées trois fois sans retour : exactement ce risque, observé. |
 | Statistiques environnementales | Opportunité : les scans (étiquette, confiance, carte, date) sont enregistrés sans photo ; il manque le lieu (volontairement non collecté). |
 
@@ -1434,7 +1442,7 @@ Source : TD1 « Backlog Scrum » (10 novembre 2026) et TD2 « Risques et opportu
 | 4 | Affichage des cartes | Must | 3 | Oui | S2 | Terminé (S2) |
 | 5 | Système de rareté | Should | 2 | Oui | S2 | Terminé (S2) |
 | 6 | Recherche et scan des déchets | Must | 8 | Oui | S3 | Terminé (S3) |
-| 7 | Reconnaissance des déchets par IA | Could | 13 | Oui, en partie (7 sur 13) | S3 (4) et S4 (3) | 7 points livrés (S3 : 4, S4 : 3), 6 au backlog, modèle réel non validé |
+| 7 | Reconnaissance des déchets par IA | Could | 13 | Oui, en partie (7 sur 13) | S3 (4) et S4 (3) | Qwen2.5-VL est le classifieur par défaut après essais manuels; 6 points restent au backlog et la qualité de classification n'a pas encore de benchmark dédié |
 | 8 | Collection personnelle | Must | 5 | Oui | S4 | Terminé (S4) |
 | 9 | Score utilisateur | Should | 3 | Non | Hors MVP | Reporté (non commencé) |
 | 10 | Système de coins | Should | 3 | Non | Hors MVP | Reporté (non commencé) |
@@ -1536,8 +1544,9 @@ Ces éléments ne font pas partie des quatre sprints. Ils sont signalés pour qu
 |---|---|
 | Envoi sur GitHub | Pendant les quatre sprints, le dépôt distant n'a rien reçu (accès en écriture manquant sur la machine de travail). Après la fin du Sprint 4, une fois l'accès configuré, `main`, les tags `sprint-1` à `sprint-4` et les branches de fonctionnalité ont été poussés. Le risque « perte de données » du TD2 est donc traité, tardivement. |
 | Version avec icônes | Les emoji de l'interface ont été remplacés par des icônes (bibliothèque Lucide, une icône par carte dans une pastille aux couleurs de la rareté, favicon de la marque). Aucune donnée ni API modifiée, tests inchangés. Fusionnée dans `main` (branche `feat/ui-icons`). L'ancienne version avec emoji reste disponible via le tag `sprint-4`. Les captures et descriptions des chapitres précédents parlent d'emoji parce qu'elles décrivent l'état de l'époque. |
-| Benchmarks de l'IA par Armand | Deux commits (« Benchmark modèle IA », « Benchmark test qwen ») ajoutent des scripts de téléchargement et d'évaluation sur le jeu de données TACO, un benchmark avec un modèle Qwen et leurs tests. Le total des tests Python passe de 66 à 80. Ces travaux avancent l'action D4 (mesurer le modèle sur de vraies images). |
-| Constat sur l'IA utilisée en démonstration | Le service tourne par défaut en mode `mock` : le résultat dépend du nom du fichier envoyé, pas de l'image. Ce n'est pas de la reconnaissance. Le détecteur GroundingDINO n'a pas encore été mesuré sur de vraies photos. |
+| Benchmarks de l'IA par Armand | Premiers commits (« Benchmark modèle IA », « Benchmark test qwen ») : scripts de téléchargement et d'évaluation sur le jeu de données TACO, benchmark avec un modèle Qwen, tests. Ces travaux avancent l'action D4 (mesurer le modèle sur de vraies images). |
+| Qwen2.5-VL devient le classifieur par défaut | Commit d'Armand « passage de DINO à QWEN pour des résultats bien meilleurs » : le service IA utilise par défaut un modèle Qwen2.5-VL-7B quantifié, servi par un `llama-server` local séparé (`AI_BACKEND=qwen`). Le choix est justifié par des **essais manuels sur le site**, pas par une mesure systématique. GroundingDINO reste disponible (`AI_BACKEND=model` pour `/predict`, et `/detect` pour les boîtes) et le mock reste disponible pour les démonstrations déterministes (`AI_BACKEND=mock`, à choisir explicitement). La documentation d'Armand précise que son benchmark TACO mesure la localisation de boîtes et non la qualité de classification, et que les scores de confiance de Qwen ne sont pas calibrés. Le service Python compte désormais 90 tests (1 ignoré). L'intégration continue a été adaptée pour utiliser le mock lors du test de bout en bout. |
+| Conséquence pour ce rapport | Les chapitres 3 à 6 décrivent l'état **à la fin de chaque sprint**, où le mode par défaut était le `mock`, puis le détecteur GroundingDINO quand il était demandé. Ils ne sont pas réécrits : l'évolution est tracée ici. La reconnaissance par IA reste à 7 points sur 13 au sens du backlog ; la qualité de classification de Qwen n'a pas encore d'évaluation systématique. |
 
 ## Annexe B : structure du dépôt et lancement
 
@@ -1553,7 +1562,7 @@ dechetsmasters/
   docker-compose.yml, docker-compose.model.yml, .github/workflows/ci.yml
 ```
 
-Lancement sans Docker (testé) : `scripts/local-db.sh start`, puis le service IA (`uvicorn main:app --port 8000` dans `ai-service/`), `scripts/dev-backend.sh` et `npm run dev` dans `frontend/`. Site sur http://localhost:5173. Comptes de test : `demo@dechetsmasters.test` et `vide@dechetsmasters.test`, mot de passe `demo-motdepasse-1`. Détails dans le `README.md`.
+Lancement sans Docker (testé) : `scripts/local-db.sh start`, puis le service IA (`AI_BACKEND=mock uvicorn main:app --port 8000` dans `ai-service/` pour la démonstration sans modèle ; sans cette variable, le défaut actuel est Qwen, qui exige un serveur `llama-server` séparé), `scripts/dev-backend.sh` et `npm run dev` dans `frontend/`. Site sur http://localhost:5173. Comptes de test : `demo@dechetsmasters.test` et `vide@dechetsmasters.test`, mot de passe `demo-motdepasse-1`. Détails dans le `README.md`.
 
 ## Annexe C : historique Git
 
