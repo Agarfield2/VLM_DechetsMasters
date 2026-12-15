@@ -1,7 +1,5 @@
+# Dependances legeres : suffisent pour AI_BACKEND=mock (demo, tests, CI).
 fastapi>=0.115,<1
 uvicorn[standard]>=0.30,<1
 python-multipart>=0.0.9,<1
-torch>=2.2,<3
-torchvision>=0.17,<1
-transformers>=4.44,<5
-Pillow>=10,<12
+Pillow>=10,<13
