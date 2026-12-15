@@ -1,4 +1,5 @@
 import os
+import re
 
 
 DEFAULT_WASTE_CATEGORIES = [
@@ -59,6 +60,13 @@ CATEGORY_SYNONYMS = {
         "used battery",
         "household battery",
     ],
+    "cigarette butt": [
+        "cigarette butt",
+        "cigarette filter",
+        "cigarette end",
+        "cigarette stub",
+        "cigarette",
+    ],
 }
 
 MODEL_ID = os.getenv("GROUNDING_DINO_MODEL_ID", "IDEA-Research/grounding-dino-tiny")
@@ -91,10 +99,21 @@ def get_category_prompt(categories: list[str]) -> str:
 
 
 def canonicalize_label(label: str) -> str:
-    normalized = " ".join(label.lower().replace("-", " ").split())
+    normalized = " ".join(label.lower().replace("-", " ").replace("_", " ").split())
     for category, synonyms in CATEGORY_SYNONYMS.items():
         for synonym in synonyms:
             synonym_normalized = " ".join(synonym.lower().replace("-", " ").split())
             if normalized == synonym_normalized:
                 return category
+    phrase = f" {re.sub(r'[^a-z0-9]+', ' ', normalized).strip()} "
+    matched_categories = {
+        category
+        for category, synonyms in CATEGORY_SYNONYMS.items()
+        if any(
+            f" {re.sub(r'[^a-z0-9]+', ' ', synonym.lower()).strip()} " in phrase
+            for synonym in synonyms
+        )
+    }
+    if len(matched_categories) == 1:
+        return next(iter(matched_categories))
     return label

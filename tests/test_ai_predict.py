@@ -16,6 +16,7 @@ sys.path.insert(0, str(AI_SERVICE))
 
 import labels  # noqa: E402
 import main as ai_api  # noqa: E402
+from config import canonicalize_label  # noqa: E402
 from classifiers import (  # noqa: E402
     GroundingDinoClassifier,
     MockClassifier,
@@ -69,6 +70,23 @@ class LabelsMappingTests(unittest.TestCase):
 
         for category in DEFAULT_WASTE_CATEGORIES:
             self.assertIsNotNone(labels.slug_for(category), category)
+
+    def test_grounding_dino_composite_synonyms_resolve_to_one_category(self):
+        label = "plastic bottle plastic drinks bottle"
+        canonical = canonicalize_label(label)
+        self.assertEqual(canonical, "plastic bottle")
+        self.assertEqual(labels.slug_for(canonical), "bouteille-plastique")
+
+    def test_cigarette_synonyms_map_to_the_butt_card(self):
+        for label in ("cigarette filter", "cigarette stub", "cigarette"):
+            canonical = canonicalize_label(label)
+            self.assertEqual(canonical, "cigarette butt")
+            self.assertEqual(labels.slug_for(canonical), "megot")
+
+    def test_composite_labels_from_different_categories_remain_unmapped(self):
+        label = "plastic bottle glass bottle"
+        self.assertEqual(canonicalize_label(label), label)
+        self.assertIsNone(labels.slug_for(label))
 
 
 class MockClassifierTests(unittest.TestCase):
