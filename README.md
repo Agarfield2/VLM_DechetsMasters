@@ -311,36 +311,35 @@ Après la réalisation du MVP, plusieurs améliorations pourront être envisagé
 
 **Notre ambition est de transformer un geste écologique en une expérience collective, ludique et valorisante.**
 
-## Integration GroundingDINO
+## Intégration GroundingDINO
 
-Le service IA est disponible dans [ai-service/](/C:/Users/arman/OneDrive%20-%20yncréa/Documents/Scolarité/ISEN/5ème_année/GestionProjet/ai-service).
+Le service IA utilise GroundingDINO pour proposer des détections de déchets à
+partir d'une photographie. Les instructions détaillées d'installation, de
+configuration, les contrats d'API et les limites sont décrits dans la
+[documentation technique](docs/architecture/architecture-technique.md#service-de-reconnaissance-des-déchets).
 
-1. Installer les dependances :
+Installation rapide des dépendances :
 
 ```bash
 python -m pip install -r ai-service/requirements.txt
 ```
 
-2. Demarrer le service IA :
+Démarrer le service IA :
 
 ```bash
 cd ai-service
 uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-3. Demarrer le backend PHP sur son port local :
+En développement, démarrer également le backend PHP et le frontend. L'interface
+de scan est accessible sur `/scan`. Le frontend envoie l'image à `/api/scan`,
+PHP la relaie au service IA sur `http://127.0.0.1:8000/detect`.
 
 ```bash
-php -S 127.0.0.1:8080 -t backend/public
+php -S 127.0.0.1:8080 -t backend/public backend/public/index.php
 ```
-
-4. Demarrer l'interface frontend :
 
 ```bash
 cd frontend
 npm run dev
 ```
-
-L'interface de scan est accessible sur `/scan`. Le frontend envoie l'image vers
-`/api/scan`, PHP transmet ensuite l'image au service GroundingDINO sur
-`http://127.0.0.1:8000/detect`.
