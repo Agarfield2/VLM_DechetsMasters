@@ -218,3 +218,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# DechetsMasters
+.env
+*.local
+node_modules/
+backend/vendor/
+.phpunit.cache/
+.phpunit.result.cache
+backend/storage/uploads/*
+!backend/storage/uploads/.gitkeep
+ai-service/.venv/
+ai-service/model/*
+!ai-service/model/.gitkeep
+!ai-service/model/README.md
+.DS_Store
