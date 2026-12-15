@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import { beforeEach, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
@@ -13,6 +14,12 @@ function renderAt(path: string) {
     </MemoryRouter>,
   )
 }
+
+beforeEach(() => {
+  localStorage.clear()
+  // Les pages qui interrogent l'API ne sont pas l'objet de ces tests : reponse vide
+  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({ count: 0, cards: [], families: [], rarities: [] })))))
+})
 
 describe('navigation', () => {
   it("affiche la page d'accueil avec le pitch", () => {
